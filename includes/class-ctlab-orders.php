@@ -1,0 +1,221 @@
+<?php
+/**
+ * Test-order flagging, stock and email filters, and profile protection.
+ *
+ * @package CheckoutTestLab
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Everything that marks or reads test orders.
+ */
+class CTLab_Orders {
+
+	const CREATED_VIA = 'ctlab_test';
+	const FLAG_META   = '_ctlab_test';
+	const OPTS_META   = '_ctlab_opts';
+
+	/**
+	 * Register hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_filter( 'woocommerce_can_reduce_order_stock', array( __CLASS__, 'filter_can_reduce_stock' ), 10, 2 );
+		add_filter( 'woocommerce_payment_complete_reduce_order_stock', array( __CLASS__, 'filter_payment_complete_reduce_stock' ), 10, 2 );
+
+		// Fires in the WC_Emails constructor, so email filters are added only when emails load.
+		add_action( 'woocommerce_email', array( __CLASS__, 'add_email_filters' ) );
+
+		// Classic checkout: do not write the tester's profile while a test is live.
+		add_filter( 'woocommerce_checkout_update_customer_data', array( __CLASS__, 'filter_update_customer_data' ) );
+
+		// Orders that need no payment never reach the gateway, so flag them here.
+		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'on_classic_order_processed' ), 10, 3 );
+		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'on_store_api_order_processed' ) );
+	}
+
+	/**
+	 * Whether an order is a flagged test order. Both marks must be present.
+	 *
+	 * @param WC_Order|mixed $order Order.
+	 * @return bool
+	 */
+	public static function is_flagged( $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return false;
+		}
+		// created_via is already loaded on the object, so most real orders return here without a meta read.
+		if ( self::CREATED_VIA !== $order->get_created_via() ) {
+			return false;
+		}
+		return '1' === (string) $order->get_meta( self::FLAG_META, true );
+	}
+
+	/**
+	 * Flag an order as a test order and copy the session options to it. Saves the order.
+	 *
+	 * @param WC_Order $order   Order.
+	 * @param array    $session Live session.
+	 * @return void
+	 */
+	public static function flag( WC_Order $order, array $session ) {
+		$order->set_created_via( self::CREATED_VIA );
+		$order->update_meta_data( self::FLAG_META, 1 );
+		$order->update_meta_data(
+			self::OPTS_META,
+			array(
+				'result'      => (string) $session['result'],
+				'keep_stock'  => (bool) $session['keep_stock'],
+				'send_emails' => (bool) $session['send_emails'],
+			)
+		);
+		$order->add_order_note( __( 'Checkout Test Lab: this is a test order.', 'checkout-test-lab-for-woocommerce' ) );
+		$order->save();
+	}
+
+	/**
+	 * Test options stored on a flagged order.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return array { result, keep_stock, send_emails }
+	 */
+	public static function get_opts( WC_Order $order ) {
+		$opts = $order->get_meta( self::OPTS_META, true );
+		$opts = is_array( $opts ) ? $opts : array();
+		return array(
+			'result'      => isset( $opts['result'] ) ? (string) $opts['result'] : '',
+			'keep_stock'  => ! isset( $opts['keep_stock'] ) || (bool) $opts['keep_stock'],
+			'send_emails' => ! isset( $opts['send_emails'] ) || (bool) $opts['send_emails'],
+		);
+	}
+
+	/**
+	 * Stop stock reduction for test orders with "Leave stock unchanged" on.
+	 *
+	 * @param bool     $can   Whether stock can be reduced.
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function filter_can_reduce_stock( $can, $order ) {
+		if ( self::is_flagged( $order ) && self::get_opts( $order )['keep_stock'] ) {
+			return false;
+		}
+		return $can;
+	}
+
+	/**
+	 * Same as above for the payment-complete path, which passes an order ID.
+	 *
+	 * @param bool $reduce   Whether to reduce stock.
+	 * @param int  $order_id Order ID.
+	 * @return bool
+	 */
+	public static function filter_payment_complete_reduce_stock( $reduce, $order_id ) {
+		if ( ! $reduce ) {
+			return $reduce;
+		}
+		$order = wc_get_order( $order_id );
+		if ( self::is_flagged( $order ) && self::get_opts( $order )['keep_stock'] ) {
+			return false;
+		}
+		return $reduce;
+	}
+
+	/**
+	 * Add an enabled filter for every registered email.
+	 *
+	 * @param WC_Emails $mailer Emails class.
+	 * @return void
+	 */
+	public static function add_email_filters( $mailer ) {
+		if ( ! is_object( $mailer ) || ! method_exists( $mailer, 'get_emails' ) ) {
+			return;
+		}
+		foreach ( $mailer->get_emails() as $email ) {
+			if ( is_object( $email ) && ! empty( $email->id ) ) {
+				add_filter( 'woocommerce_email_enabled_' . $email->id, array( __CLASS__, 'filter_email_enabled' ), 10, 2 );
+			}
+		}
+	}
+
+	/**
+	 * Turn off emails for test orders with "Send order emails" off.
+	 *
+	 * @param bool  $enabled Whether the email is enabled.
+	 * @param mixed $object  The email's object, usually an order.
+	 * @return bool
+	 */
+	public static function filter_email_enabled( $enabled, $object = null ) {
+		if ( $enabled && self::is_flagged( $object ) && ! self::get_opts( $object )['send_emails'] ) {
+			return false;
+		}
+		return $enabled;
+	}
+
+	/**
+	 * Classic checkout: skip writing checkout details to the tester's account during a test.
+	 *
+	 * @param bool $update Whether WooCommerce should update the customer.
+	 * @return bool
+	 */
+	public static function filter_update_customer_data( $update ) {
+		if ( is_user_logged_in() && CTLab_Session::is_live() ) {
+			return false;
+		}
+		return $update;
+	}
+
+	/**
+	 * Classic checkout order created.
+	 *
+	 * @param int      $order_id    Order ID.
+	 * @param array    $posted_data Posted data.
+	 * @param WC_Order $order       Order.
+	 * @return void
+	 */
+	public static function on_classic_order_processed( $order_id, $posted_data, $order ) {
+		self::maybe_flag_unpaid_order( $order );
+	}
+
+	/**
+	 * Store API (block checkout) order created. The Store API has already saved the
+	 * order address to the tester's account, so put the saved profile back first.
+	 *
+	 * @param WC_Order $order Order.
+	 * @return void
+	 */
+	public static function on_store_api_order_processed( $order ) {
+		if ( ! is_user_logged_in() || ! CTLab_Session::is_live() ) {
+			return;
+		}
+		CTLab_Session::restore_profile();
+		self::maybe_flag_unpaid_order( $order );
+	}
+
+	/**
+	 * Flag an order that needs no payment (total zero) placed during a live test,
+	 * then end the session. Paid orders are flagged by the gateway instead.
+	 *
+	 * @param WC_Order|mixed $order Order.
+	 * @return void
+	 */
+	private static function maybe_flag_unpaid_order( $order ) {
+		if ( ! $order instanceof WC_Order || ! is_user_logged_in() ) {
+			return;
+		}
+		$session = CTLab_Session::get();
+		if ( null === $session || $order->needs_payment() || (int) $order->get_customer_id() !== get_current_user_id() ) {
+			return;
+		}
+		if ( 'ctlab_test' === $order->get_payment_method() ) {
+			$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'checkout-test-lab-for-woocommerce' ) );
+		}
+		self::flag( $order, $session );
+		$order->add_order_note( __( 'Checkout Test Lab: no payment step happened because the order total is zero.', 'checkout-test-lab-for-woocommerce' ) );
+		CTLab_Session::set_order_id( $order->get_id() );
+		CTLab_Session::end( 'order' );
+		CTLab_Settings::update( array( 'success_count' => CTLab_Settings::get()['success_count'] + 1 ) );
+	}
+}

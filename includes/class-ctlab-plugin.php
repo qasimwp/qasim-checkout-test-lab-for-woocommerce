@@ -29,31 +29,29 @@ class CTLab_Plugin {
 		// before_woocommerce_init fires inside WooCommerce::init() on init priority 0.
 		add_action( 'before_woocommerce_init', array( __CLASS__, 'declare_compatibility' ) );
 
+		require_once CTLAB_DIR . 'includes/class-ctlab-settings.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-session.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-results.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-orders.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-gateway.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-start.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-front.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-rest.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-admin.php';
+
 		add_filter( 'woocommerce_payment_gateways', array( __CLASS__, 'register_gateway' ) );
 
 		if ( did_action( 'woocommerce_blocks_loaded' ) ) {
 			add_action( 'woocommerce_blocks_payment_method_type_registration', array( __CLASS__, 'register_blocks_gateway' ) );
 		}
 
-		// TEMP-SPIKE (P0-S5): stop classic checkout writing the tester's profile. Phase 1 keys this on a live session.
-		add_filter( 'woocommerce_checkout_update_customer_data', array( __CLASS__, 'spike_block_profile_write' ), 10, 2 );
-	}
-
-	/**
-	 * TEMP-SPIKE (P0-S5): return false when a manager pays with the test method on the classic checkout.
-	 *
-	 * @param bool        $update   Whether WooCommerce should update the customer.
-	 * @param WC_Checkout $checkout Checkout object.
-	 * @return bool
-	 */
-	public static function spike_block_profile_write( $update, $checkout ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce before this filter runs.
-		$method = isset( $_POST['payment_method'] ) ? sanitize_key( wp_unslash( $_POST['payment_method'] ) ) : '';
-		if ( 'ctlab_test' === $method && current_user_can( 'manage_woocommerce' ) ) {
-			return false;
+		CTLab_Orders::init();
+		CTLab_Start::init();
+		CTLab_Front::init();
+		CTLab_Rest::init();
+		if ( is_admin() ) {
+			CTLab_Admin::init();
 		}
-		return $update;
 	}
 
 	/**

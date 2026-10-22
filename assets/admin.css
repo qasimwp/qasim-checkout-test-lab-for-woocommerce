@@ -1,0 +1,130 @@
+/* Checkout Test Lab admin screen. Logical properties only, so RTL needs no separate file. */
+
+.ctlab .ctlab-form {
+	max-inline-size: 960px;
+}
+
+.ctlab .ctlab-chip {
+	display: inline-block;
+	padding-block: 4px;
+	padding-inline: 10px;
+	border: 1px solid #dba617;
+	border-radius: 12px;
+	background: #fcf9e8;
+}
+
+.ctlab .ctlab-step {
+	margin-block: 16px;
+	padding-block: 12px;
+	padding-inline: 16px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.ctlab .ctlab-step h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-block-start: 0;
+}
+
+.ctlab .ctlab-step__num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 24px;
+	block-size: 24px;
+	border-radius: 50%;
+	background: #2271b1;
+	color: #fff;
+	font-size: 13px;
+}
+
+.ctlab .ctlab-items {
+	margin: 0;
+}
+
+.ctlab .ctlab-items li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.ctlab .ctlab-groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 12px;
+}
+
+.ctlab .ctlab-group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ctlab .ctlab-group legend {
+	margin-block-end: 6px;
+	font-weight: 600;
+}
+
+.ctlab .ctlab-card-option {
+	position: relative;
+	margin-block-end: 6px;
+}
+
+.ctlab .ctlab-card-option input {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 12px;
+	margin: 0;
+	transform: translateY(-50%);
+}
+
+.ctlab .ctlab-card-option label {
+	display: block;
+	padding-block: 8px;
+	padding-inline: 36px 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #f6f7f7;
+	cursor: pointer;
+}
+
+.ctlab .ctlab-card-option input:checked + label {
+	border-color: #2271b1;
+	background: #f0f6fc;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.ctlab .ctlab-card-option input:focus-visible + label {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.ctlab .ctlab-help {
+	margin-block: 8px;
+	font-style: italic;
+}
+
+.ctlab .ctlab-more summary {
+	cursor: pointer;
+}
+
+.ctlab .ctlab-actions .button-hero {
+	margin-block-end: 6px;
+}
+
+.ctlab .ctlab-footer {
+	margin-block-start: 24px;
+}
+
+@media (max-width: 600px) {
+	.ctlab .ctlab-step {
+		padding-inline: 10px;
+	}
+
+	.ctlab .ctlab-actions .button-hero {
+		inline-size: 100%;
+	}
+}

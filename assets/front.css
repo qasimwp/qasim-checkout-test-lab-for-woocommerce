@@ -1,0 +1,46 @@
+/* Checkout Test Lab: checkout notice and result card, shown only to the tester. */
+
+.ctlab-notice,
+.ctlab-card {
+	margin-block: 0 1.5em;
+	padding-block: 0.75em;
+	padding-inline: 1em;
+	border: 1px solid #dba617;
+	border-inline-start-width: 4px;
+	background: #fcf9e8;
+	color: #1d2327;
+	font-size: 0.95em;
+	line-height: 1.5;
+}
+
+.ctlab-notice__end {
+	font-weight: 600;
+}
+
+.ctlab-card {
+	border-color: #2271b1;
+	background: #f0f6fc;
+}
+
+.ctlab-card p {
+	margin-block: 0 0.5em;
+}
+
+.ctlab-card p:last-child {
+	margin-block-end: 0;
+}
+
+.ctlab-card__title {
+	font-weight: 600;
+	font-size: 1.1em;
+}
+
+.ctlab-card__meta span {
+	margin-inline-end: 1.5em;
+}
+
+.ctlab-card__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 1em;
+}

@@ -2,8 +2,6 @@
 /**
  * Block checkout integration for the test payment method.
  *
- * TEMP-SPIKE: Phase 0 stub. Phase 1 gates is_active() on a live session.
- *
  * @package CheckoutTestLab
  */
 
@@ -33,12 +31,13 @@ class CTLab_Gateway_Blocks extends AbstractPaymentMethodType {
 	}
 
 	/**
-	 * TEMP-SPIKE: active for users who can manage WooCommerce.
+	 * Active only when the gateway is available to the current user and session.
+	 * When false, WooCommerce does not enqueue the script or pass the data.
 	 *
 	 * @return bool
 	 */
 	public function is_active() {
-		return current_user_can( 'manage_woocommerce' );
+		return is_user_logged_in() && current_user_can( 'manage_woocommerce' ) && CTLab_Session::is_live();
 	}
 
 	/**

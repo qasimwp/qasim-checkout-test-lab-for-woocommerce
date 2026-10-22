@@ -2,16 +2,14 @@
 /**
  * Test payment method.
  *
- * TEMP-SPIKE: Phase 0 stub. Available to any user with manage_woocommerce and
- * always completes payment. Phase 1 replaces it with the session-gated gateway.
- *
  * @package CheckoutTestLab
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The ctlab_test payment method.
+ * The ctlab_test payment method. Visible only to a user who can manage
+ * WooCommerce and has a live test session. Always enabled; it has no settings.
  */
 class CTLab_Gateway extends WC_Payment_Gateway {
 
@@ -21,49 +19,114 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 	public function __construct() {
 		$this->id                 = 'ctlab_test';
 		$this->method_title       = __( 'Checkout Test Lab', 'checkout-test-lab-for-woocommerce' );
-		$this->method_description = __( 'Managed automatically by Checkout Test Lab. Only visible to store managers during a test.', 'checkout-test-lab-for-woocommerce' );
+		$this->method_description = __( 'Managed by Checkout Test Lab. It switches itself on automatically and only the store manager running a test can see it. There is nothing to set up here.', 'checkout-test-lab-for-woocommerce' );
 		$this->title              = __( 'Test payment (no money moves)', 'checkout-test-lab-for-woocommerce' );
+		$this->description        = __( 'No real payment is taken. The result you chose will be applied.', 'checkout-test-lab-for-woocommerce' );
 		$this->has_fields         = false;
 		$this->supports           = array( 'products' );
 		$this->form_fields        = array();
-
-		// The plugin never reads or writes this gateway's settings option.
-		$this->enabled = 'yes';
+		$this->init_settings();
 	}
 
 	/**
-	 * TEMP-SPIKE: available to users who can manage WooCommerce.
+	 * Never read the saved settings option: the method is always enabled.
+	 *
+	 * @return void
+	 */
+	public function init_settings() {
+		$this->settings = array( 'enabled' => 'yes' );
+		$this->enabled  = 'yes';
+	}
+
+	/**
+	 * Never save a setting. This keeps WooCommerce's settings screens from
+	 * switching the method off or sending the "payment gateway enabled" email.
+	 *
+	 * @param string $key   Option key.
+	 * @param mixed  $value Value.
+	 * @return bool Always false.
+	 */
+	public function update_option( $key, $value = '' ) {
+		$this->init_settings();
+		return false;
+	}
+
+	/**
+	 * Never save the settings form.
+	 *
+	 * @return bool Always false.
+	 */
+	public function process_admin_options() {
+		$this->init_settings();
+		return false;
+	}
+
+	/**
+	 * Settings page: explain that the method is managed automatically.
+	 *
+	 * @return void
+	 */
+	public function admin_options() {
+		echo '<h2>' . esc_html( $this->get_method_title() ) . '</h2>';
+		echo '<p><strong>' . esc_html__( 'Managed automatically.', 'checkout-test-lab-for-woocommerce' ) . '</strong> ' . esc_html( $this->get_method_description() ) . '</p>';
+		printf(
+			'<p><a class="button" href="%1$s">%2$s</a></p>',
+			esc_url( admin_url( 'admin.php?page=ctlab' ) ),
+			esc_html__( 'Open Test Lab', 'checkout-test-lab-for-woocommerce' )
+		);
+		// Hide the Save button WooCommerce prints under gateway settings.
+		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WooCommerce reads this global to hide its Save button.
+	}
+
+	/**
+	 * Available only to a tester with a live session.
 	 *
 	 * @return bool
 	 */
 	public function is_available() {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! is_user_logged_in() || ! current_user_can( 'manage_woocommerce' ) || ! CTLab_Session::is_live() ) {
 			return false;
 		}
 		return parent::is_available();
 	}
 
 	/**
-	 * TEMP-SPIKE: flag the order and complete payment.
+	 * Apply the chosen result. Re-checks the tester and the session because the
+	 * Store API can reach this without going through is_available() the same way.
 	 *
 	 * @param int $order_id Order ID.
 	 * @return array
 	 */
 	public function process_payment( $order_id ) {
-		$order = wc_get_order( $order_id );
+		$order   = wc_get_order( $order_id );
+		$session = CTLab_Session::get();
 
-		if ( ! $order || ! current_user_can( 'manage_woocommerce' ) ) {
-			wc_add_notice( __( 'The test payment method is not available.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+		if (
+			! $order instanceof WC_Order
+			|| ! is_user_logged_in()
+			|| ! current_user_can( 'manage_woocommerce' )
+			|| null === $session
+			|| (int) $order->get_customer_id() !== get_current_user_id()
+		) {
+			wc_add_notice( __( 'The test payment method is only available during a test started from WooCommerce > Test Lab.', 'checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 
-		$order->set_created_via( 'ctlab_test' );
-		$order->update_meta_data( '_ctlab_test', 1 );
+		CTLab_Orders::flag( $order, $session );
 		$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'checkout-test-lab-for-woocommerce' ) );
-		$order->add_order_note( 'TEMP-SPIKE: Checkout Test Lab stub payment.' );
 		$order->save();
+		CTLab_Session::set_order_id( $order->get_id() );
 
-		$order->payment_complete();
+		$paid = CTLab_Results::apply( (string) $session['result'], $order );
+
+		if ( ! $paid ) {
+			// Failed result: the session stays live so the tester can try again or end the test.
+			wc_add_notice( __( 'Test payment failed: this is the "Fails" result you chose in Checkout Test Lab. No real payment was attempted.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			return array( 'result' => 'failure' );
+		}
+
+		CTLab_Session::end( 'order' );
+		CTLab_Settings::update( array( 'success_count' => CTLab_Settings::get()['success_count'] + 1 ) );
 
 		return array(
 			'result'   => 'success',

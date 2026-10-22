@@ -62,6 +62,8 @@ installed source code before using it.
 - A global "bypass payment for admins" switch (the most popular plugin) removes real payment methods for the admin and can mark real orders Completed. Ours is a short test session that ends itself after one order or 30 minutes.
 - None explain why a shipping or payment method is missing. Ours does.
 
+**Planned for version 1.1, not in v1.0:** full payment-method simulation with a throwaway cart and session, exact filter attribution (which plugin removed a method), saved presets if skipped, and a list of the emails each test sent. Keep v1.0 smaller so the first WordPress.org review is quicker.
+
 **Non-goals (do not build):** monitoring of real customer failures, card-testing detection, scheduled checks, email alerts, run history, scenario libraries, subscriptions or multi-currency scenarios, WP-CLI, a public API, paid tier or upsell UI, any licensing SDK, any top-level admin menu, colour settings, promotional images.
 
 **Success for v1:** approved on WordPress.org, passes the manual test script in section 13 on classic and block checkout with HPOS on and off, and the owner can explain it in one sentence.
@@ -270,8 +272,8 @@ The "Preview what the customer sees" button calls `POST /ctlab/v1/preview` and s
 **Build order inside this feature (ship each tier when it works):**
 
 - **Tier A, shipping (must):** build a shipping package from the chosen products and address and use WooCommerce's own zone matching and method rate calculation. Do not use the global cart or `WC()->shipping()` packages (they cache in the session). Use `WC_Shipping_Zones::get_zone_matching_package( $package )` for the matched zone, `$zone->get_shipping_methods( false )` for all methods and `get_shipping_methods( true )` for enabled ones, and `$method->get_rates_for_package( $package )` for rates; then apply the `woocommerce_package_rates` filter yourself so the result equals what a customer sees. **(verify)** against `includes/class-wc-shipping.php` and `class-wc-shipping-zones.php`.
-- **Tier B, payment methods (must if feasible):** run `get_available_payment_gateways()` in an isolated context: replace `WC()->cart`, `WC()->customer` and `WC()->session` with throwaway in-memory objects for the duration of the call, and restore the originals in a `finally` block. The throwaway session must not write to the database or set cookies. If this cannot be made safe in Phase 4, ship the "limited" mode: list the enabled payment methods, whether each supports the block checkout, and the known core reasons (below), and show the notice "I could not simulate payment methods on this store. Here are the ones that are switched on."
-- **Tier C, attribution (should, only if time remains):** see F9.
+- **Payment methods, v1.0 = "limited" mode only:** do not simulate availability, and do not swap or touch `WC()->cart`, `WC()->customer` or `WC()->session`. List every payment method (except ours). For each, state whether it is switched on and, when the checkout page uses the block checkout, whether it supports the block checkout. Give a reason only when it can be read with certainty from settings (the core reasons in section 9.2); otherwise show `unavailable_unknown` honestly. Show the notice "I could not simulate payment methods on this store. Here are the ones that are switched on." Full simulation with a throwaway cart and session is **version 1.1, not v1.0**.
+- **Filter attribution, v1.0 = read-only list only:** see F9. Running other plugins' filter callbacks one at a time is **version 1.1, not v1.0**.
 
 *Done when:* Preview places no order; the admin's cart contents and profile are identical before and after 100 Preview calls; shipping results match a real checkout in the test scenarios in section 13.
 
@@ -279,7 +281,7 @@ The "Preview what the customer sees" button calls `POST /ctlab/v1/preview` and s
 
 Every hidden shipping or payment method gets a `reason_code`, a plain sentence, and where useful a Fix link built by `CTLab_Fix_Links` (a fixed allow-list of WooCommerce admin URLs; never URLs from request data). The catalogue is in section 9.
 
-**Attribution (Tier C):** for the filters `woocommerce_package_rates` and `woocommerce_available_payment_gateways`, copy the filter's callbacks from `$wp_filter`, apply them one at a time to the same input, and record which callback removed each key. Map the callback to a plugin or theme with reflection on its file name (`plugin_basename`, theme directory), exposing only the plugin or theme folder name, never a server path. Wrap everything in `try/catch`. If anything is unclear, fall back to the sentence "Code hooked to FILTER hid this. Plugins that hook there: A, B." Never run attribution if it could call a callback with side effects; if a callback is a closure from an unknown file, report "unknown code".
+**Hidden by code (v1.0, read-only):** for shipping, compare the rates before and after applying `woocommerce_package_rates`; a method present before and gone after is `filter_removed`. Then list which plugins or themes have callbacks on that filter by reading `$wp_filter` and using reflection on each callback's file name (`plugin_basename`, theme directory). Show only the plugin or theme folder name, never a server path, in the sentence "Code hooked to woocommerce_package_rates hid this. Plugins and themes that hook there: A, B." Do not run callbacks one at a time and do not claim which one removed the method. Wrap reflection in `try/catch`; for a closure or an unknown file say "unknown code". Payment methods have no `filter_removed` in v1.0. Exact attribution (running callbacks one at a time) is version 1.1.
 
 **Copy report:** a button that copies plain text: plugin version, WordPress, WooCommerce and PHP versions, checkout type (block or classic), order storage (HPOS or legacy), theme, the scenario (country and state only), and each shipping and payment method with its status and reason. It must contain no names, emails, addresses, phones or postcodes.
 
@@ -526,7 +528,7 @@ Each check returns `{ code, status: "pass" | "warn" | "fail" | "info", title, me
 ---
 ## 11. Phases (stop at the end of each one)
 
-**Plan for 2 days (estimates, not promises).** Day 1: Phases 0, 1 and 2. Day 2: Phases 3, 4 and 5, then the owner's QA in Phase 6. Time boxes: P0 1.5 h, P1 4 h, P2 2.5 h, P3 1.5 h, P4 4 h, P5 3 h, P6 2 h. The schedule depends on the block checkout working early (Phase 0) and on the owner testing quickly after each phase. If a phase overruns, use the cut list in section 17 and do not skip testing.
+**Plan for 2 days (estimates, not promises).** Day 1: Phases 0, 1 and 2. Day 2: Phases 3, 4 and 5, then the owner's QA in Phase 6. Time boxes: P0 1.5 h, P1 4 h, P2 2.5 h, P3 1.5 h, P4 2.5 h, P5 3 h, P6 2 h. The schedule depends on the block checkout working early (Phase 0) and on the owner testing quickly after each phase. If a phase overruns, use the cut list in section 17 and do not skip testing.
 
 ### Phase 0: Scaffold and spike (1.5 h)
 
@@ -564,11 +566,11 @@ Build `CTLab_Store_Check`, `CTLab_Fix_Links`, `POST /check`, and Tab 2 (verdict,
 
 **Done when:** each of the 12 checks was proven to pass and to fail (or warn) by changing a real setting (T23, T24, T25).
 
-### Phase 4: Preview and explainer (4 h)
+### Phase 4: Preview and explainer (2.5 h)
 
-Build in this order, delivering a working result after each tier: **Tier A** shipping preview and reasons; **Tier B** payment preview and reasons (full mode if safe, else limited mode); **Tier C** attribution (only if everything else is solid). Then the Preview UI, Copy report and "Run this exact cart as a test order".
+Scope for v1.0 (decided by the owner): **Tier A** shipping preview and reasons, **limited-mode** payment preview, and the read-only "hidden by code" list (F8, F9). Do **not** build the throwaway cart and session swap, and do **not** build step-by-step filter attribution; both are version 1.1. Then the Preview UI, Copy report and "Run this exact cart as a test order".
 
-**Done when:** F8 and F9 pass tests T20 to T22. The PHASE REPORT states which tier shipped and which mode Preview runs in.
+**Done when:** F8 and F9 pass tests T20 to T22 (T21 expects limited mode). The PHASE REPORT states how Preview works and confirms that it never touches the cart, customer or session objects.
 
 ### Phase 5: Hardening and packaging (3 h)
 
@@ -794,14 +796,14 @@ The second line lists the ZIP contents so you can confirm the paths use forward 
 
 **If you run behind, cut in this order (never cut anything above the line):**
 
-1. Filter attribution (F9 Tier C)
+1. The read-only "plugins that hook this filter" list (F9)
 2. Optional review line
 3. Saved presets (keep "Me" plus per-test country, state, postcode)
 4. The Refunded result
 5. Email list on the result card
 6. "Changed since last check"
 7. TEST label in the WooCommerce Orders list (keep only the Test orders tab)
-8. Payment preview full mode (ship limited mode)
+8. Shipping rate calculation detail beyond zone, methods and the reason (keep the zone and the reasons)
 
 **Never cut:** every rule in section 10, HPOS and block compatibility, F1 to F3, F7 cleanup, the basic Store check, the readme, and testing.
 
