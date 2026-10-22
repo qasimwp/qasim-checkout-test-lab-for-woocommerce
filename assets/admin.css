@@ -1,11 +1,31 @@
 /* Checkout Test Lab admin screen. Logical properties only, so RTL needs no separate file. */
 
-.ctlab .ctlab-form {
+.ctlab .ctlab-form,
+.ctlab .ctlab-orders,
+.ctlab .ctlab-placeholder {
 	max-inline-size: 960px;
+}
+
+.ctlab .nav-tab-wrapper {
+	margin-block-end: 16px;
+}
+
+.ctlab .ctlab-panel[hidden] {
+	display: none;
+}
+
+.ctlab .ctlab-firstrun ol {
+	margin-block: 8px;
+	margin-inline-start: 20px;
+}
+
+.ctlab .ctlab-strip {
+	margin-block: 8px;
 }
 
 .ctlab .ctlab-chip {
 	display: inline-block;
+	margin-block: 4px 0;
 	padding-block: 4px;
 	padding-inline: 10px;
 	border: 1px solid #dba617;
@@ -40,6 +60,27 @@
 	font-size: 13px;
 }
 
+.ctlab .ctlab-field {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+}
+
+.ctlab .ctlab-field label {
+	min-inline-size: 7em;
+	font-weight: 600;
+}
+
+.ctlab .ctlab-search-results {
+	margin-block: 0 8px;
+	margin-inline-start: 0;
+}
+
+.ctlab .ctlab-search-results li {
+	margin-block-end: 4px;
+}
+
 .ctlab .ctlab-items {
 	margin: 0;
 }
@@ -48,7 +89,37 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: 6px 10px;
+	padding-block: 6px;
+	border-block-end: 1px solid #f0f0f1;
+}
+
+.ctlab .ctlab-items__name {
+	flex: 1 1 14em;
+}
+
+.ctlab .ctlab-items__remove {
+	color: #b32d2e;
+}
+
+.ctlab .ctlab-address {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 24px;
+}
+
+.ctlab .ctlab-address select {
+	max-inline-size: 100%;
+}
+
+.ctlab .ctlab-postcode {
+	inline-size: 8em;
+}
+
+.ctlab .ctlab-who {
+	margin: 0;
+	padding: 0;
+	border: 0;
 }
 
 .ctlab .ctlab-groups {
@@ -109,10 +180,37 @@
 
 .ctlab .ctlab-more summary {
 	cursor: pointer;
+	font-weight: 600;
 }
 
-.ctlab .ctlab-actions .button-hero {
-	margin-block-end: 6px;
+.ctlab .ctlab-actions__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.ctlab .ctlab-orders-table {
+	margin-block: 12px;
+}
+
+.ctlab .ctlab-delete progress {
+	inline-size: 100%;
+	max-inline-size: 480px;
+	block-size: 18px;
+}
+
+.ctlab .ctlab-confirm {
+	padding-block: 4px;
+	padding-inline: 12px;
+	border-inline-start: 4px solid #d63638;
+	background: #fff;
+}
+
+.ctlab .ctlab-pager {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .ctlab .ctlab-footer {
@@ -124,7 +222,17 @@
 		padding-inline: 10px;
 	}
 
-	.ctlab .ctlab-actions .button-hero {
+	.ctlab .ctlab-actions__buttons .button {
 		inline-size: 100%;
+		text-align: center;
+	}
+
+	.ctlab .ctlab-orders-table {
+		display: block;
+		overflow-x: auto;
+	}
+
+	.ctlab .nav-tab {
+		margin-inline-start: 0;
 	}
 }

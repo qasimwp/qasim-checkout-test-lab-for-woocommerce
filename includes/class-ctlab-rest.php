@@ -156,7 +156,43 @@ class CTLab_Rest {
 						'sanitize_callback' => 'rest_sanitize_boolean',
 						'validate_callback' => 'rest_validate_request_arg',
 					),
+					// Per-user: hide the first-run panel on the Test Lab screen.
+					'dismiss_first_run' => array(
+						'type'              => 'boolean',
+						'sanitize_callback' => 'rest_sanitize_boolean',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
 				),
+			)
+		);
+
+		register_rest_route(
+			self::NS,
+			'/orders',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( __CLASS__, 'get_orders' ),
+				'permission_callback' => array( __CLASS__, 'permission' ),
+				'args'                => array(
+					'page' => array(
+						'type'              => 'integer',
+						'default'           => 1,
+						'minimum'           => 1,
+						'sanitize_callback' => 'absint',
+						'validate_callback' => 'rest_validate_request_arg',
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NS,
+			'/cleanup',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'cleanup' ),
+				'permission_callback' => array( __CLASS__, 'permission' ),
+				'args'                => array(),
 			)
 		);
 	}
@@ -252,6 +288,9 @@ class CTLab_Rest {
 
 		$created = CTLab_Session::create( $data );
 
+		// Saving the test choices also makes sure the default auto-remove job exists.
+		CTLab_Cleanup::sync_schedule( CTLab_Settings::get()['auto_remove_days'] );
+
 		CTLab_Settings::update(
 			array(
 				'result'      => $data['result'],
@@ -294,13 +333,74 @@ class CTLab_Rest {
 	 */
 	public static function save_settings( WP_REST_Request $request ) {
 		$changes = array();
-		foreach ( array( 'result', 'keep_stock', 'send_emails', 'auto_remove_days', 'show_help_link' ) as $key ) {
-			if ( null !== $request->get_param( $key ) ) {
+		foreach ( array( 'result', 'keep_stock', 'send_emails', 'auto_remove_days', 'show_help_link' ) as $key ) {			if ( null !== $request->get_param( $key ) ) {
 				$changes[ $key ] = $request->get_param( $key );
 			}
 		}
-		$saved = CTLab_Settings::update( $changes );
+		if ( true === $request->get_param( 'dismiss_first_run' ) ) {
+			CTLab_Settings::dismiss( 'first_run' );
+		}
+		$saved = empty( $changes ) ? CTLab_Settings::get() : CTLab_Settings::update( $changes );
 		return rest_ensure_response( self::public_settings( $saved ) );
+	}
+
+	/**
+	 * GET /orders: one page of flagged test orders, newest first.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public static function get_orders( WP_REST_Request $request ) {
+		$per_page = 20;
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
+		$result   = wc_get_orders(
+			CTLab_Orders::query_args(
+				array(
+					'limit'    => $per_page,
+					'page'     => $page,
+					'paginate' => true,
+					'orderby'  => 'date',
+					'order'    => 'DESC',
+				)
+			)
+		);
+
+		$items = array();
+		foreach ( $result->orders as $order ) {
+			if ( ! CTLab_Orders::is_flagged( $order ) ) {
+				continue;
+			}
+			$opts     = CTLab_Orders::get_opts( $order );
+			$created  = $order->get_date_created();
+			$shipping = $order->get_shipping_method();
+			$items[]  = array(
+				'id'            => $order->get_id(),
+				'number'        => (string) $order->get_order_number(),
+				'date'          => $created ? wc_format_datetime( $created, get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) : '',
+				'result'        => '' !== $opts['result'] ? CTLab_Results::label( $opts['result'] ) : '',
+				'status'        => wc_get_order_status_name( $order->get_status() ),
+				'total_text'    => trim( html_entity_decode( wp_strip_all_tags( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ), ENT_QUOTES, 'UTF-8' ) ),
+				'shipping_text' => '' !== $shipping ? html_entity_decode( wp_strip_all_tags( $shipping ), ENT_QUOTES, 'UTF-8' ) : '',
+				'edit_url'      => esc_url_raw( $order->get_edit_order_url() ),
+			);
+		}
+
+		return rest_ensure_response(
+			array(
+				'items' => $items,
+				'total' => (int) $result->total,
+				'pages' => (int) $result->max_num_pages,
+			)
+		);
+	}
+
+	/**
+	 * POST /cleanup: delete the next batch of 25 flagged test orders.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function cleanup() {
+		return rest_ensure_response( CTLab_Cleanup::delete_batch( 25 ) );
 	}
 
 	/* ---------- Helpers ---------- */

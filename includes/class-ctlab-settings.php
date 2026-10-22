@@ -59,7 +59,34 @@ class CTLab_Settings {
 	public static function update( array $changes ) {
 		$settings = self::sanitize( array_merge( self::get(), $changes ) );
 		update_option( self::OPTION, $settings, false );
+		if ( array_key_exists( 'auto_remove_days', $changes ) ) {
+			// The auto-remove job is created or removed only when this setting is saved.
+			CTLab_Cleanup::sync_schedule( $settings['auto_remove_days'] );
+		}
 		return $settings;
+	}
+
+	/**
+	 * Whether the current user dismissed a one-time message ('plugins_notice' or 'first_run').
+	 *
+	 * @param string $which Message key.
+	 * @return bool
+	 */
+	public static function is_dismissed( $which ) {
+		return (bool) get_user_option( 'ctlab_dismissed_' . sanitize_key( $which ) );
+	}
+
+	/**
+	 * Remember that the current user dismissed a one-time message.
+	 *
+	 * @param string $which Message key.
+	 * @return void
+	 */
+	public static function dismiss( $which ) {
+		$user_id = get_current_user_id();
+		if ( $user_id ) {
+			update_user_option( $user_id, 'ctlab_dismissed_' . sanitize_key( $which ), 1 );
+		}
 	}
 
 	/**

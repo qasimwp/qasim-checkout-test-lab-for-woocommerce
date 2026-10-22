@@ -34,6 +34,123 @@ class CTLab_Orders {
 		// Orders that need no payment never reach the gateway, so flag them here.
 		add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'on_classic_order_processed' ), 10, 3 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'on_store_api_order_processed' ) );
+
+		// TEST label in WooCommerce > Orders: legacy list now, HPOS list once the screen is known.
+		if ( is_admin() ) {
+			add_action( 'manage_shop_order_posts_custom_column', array( __CLASS__, 'legacy_list_label' ), 20, 2 );
+			add_action( 'current_screen', array( __CLASS__, 'hook_hpos_list_label' ) );
+		}
+	}
+
+	/**
+	 * Order statuses searched by listing and cleanup, including trashed orders.
+	 *
+	 * @return string[]
+	 */
+	public static function statuses() {
+		return array_merge( array_keys( wc_get_order_statuses() ), array( 'trash' ) );
+	}
+
+	/**
+	 * wc_get_orders() arguments that match flagged test orders only (both marks).
+	 * Works on HPOS and legacy storage (checked in Phase 0, spike P0-S3).
+	 *
+	 * @param array $extra  Extra query arguments.
+	 * @param int   $before Only orders created before this Unix time; 0 for all.
+	 * @return array
+	 */
+	public static function query_args( array $extra = array(), $before = 0 ) {
+		$args = array_merge(
+			array(
+				'created_via' => self::CREATED_VIA,
+				'meta_key'    => self::FLAG_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- Needed to match only flagged orders.
+				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value -- See above.
+				'status'      => self::statuses(),
+			),
+			$extra
+		);
+		if ( $before > 0 ) {
+			$args['date_created'] = '<' . (int) $before;
+		}
+		return $args;
+	}
+
+	/**
+	 * Number of flagged test orders.
+	 *
+	 * @param int $before Only orders created before this Unix time; 0 for all.
+	 * @return int
+	 */
+	public static function count( $before = 0 ) {
+		$result = wc_get_orders(
+			self::query_args(
+				array(
+					'limit'    => 1,
+					'return'   => 'ids',
+					'paginate' => true,
+				),
+				$before
+			)
+		);
+		return is_object( $result ) && isset( $result->total ) ? (int) $result->total : 0;
+	}
+
+	/**
+	 * Legacy (posts) Orders list: label after the order number.
+	 *
+	 * @param string $column  Column ID.
+	 * @param int    $post_id Order ID.
+	 * @return void
+	 */
+	public static function legacy_list_label( $column, $post_id ) {
+		if ( 'order_number' === $column ) {
+			self::print_list_label( wc_get_order( $post_id ) );
+		}
+	}
+
+	/**
+	 * Hook the HPOS Orders list column action for the current screen only.
+	 *
+	 * @param WP_Screen $screen Current screen.
+	 * @return void
+	 */
+	public static function hook_hpos_list_label( $screen ) {
+		if ( ! function_exists( 'wc_get_page_screen_id' ) || ! is_object( $screen ) ) {
+			return;
+		}
+		$orders_screen = wc_get_page_screen_id( 'shop-order' );
+		if ( '' !== $orders_screen && 'shop_order' !== $orders_screen && $screen->id === $orders_screen ) {
+			add_action( 'manage_' . $orders_screen . '_custom_column', array( __CLASS__, 'hpos_list_label' ), 20, 2 );
+		}
+	}
+
+	/**
+	 * HPOS Orders list: label after the order number.
+	 *
+	 * @param string   $column Column ID.
+	 * @param WC_Order $order  Order.
+	 * @return void
+	 */
+	public static function hpos_list_label( $column, $order ) {
+		if ( 'order_number' === $column ) {
+			self::print_list_label( $order );
+		}
+	}
+
+	/**
+	 * Print the TEST label for a flagged order.
+	 *
+	 * @param WC_Order|mixed $order Order.
+	 * @return void
+	 */
+	private static function print_list_label( $order ) {
+		if ( self::is_flagged( $order ) ) {
+			printf(
+				' <mark class="order-status ctlab-test-label" title="%1$s"><span>%2$s</span></mark>',
+				esc_attr__( 'Test order created by Checkout Test Lab', 'checkout-test-lab-for-woocommerce' ),
+				esc_html__( 'TEST', 'checkout-test-lab-for-woocommerce' )
+			);
+		}
 	}
 
 	/**

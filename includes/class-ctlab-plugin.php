@@ -33,6 +33,7 @@ class CTLab_Plugin {
 		require_once CTLAB_DIR . 'includes/class-ctlab-session.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-results.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-orders.php';
+		require_once CTLAB_DIR . 'includes/class-ctlab-cleanup.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-gateway.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-start.php';
 		require_once CTLAB_DIR . 'includes/class-ctlab-front.php';
@@ -46,6 +47,7 @@ class CTLab_Plugin {
 		}
 
 		CTLab_Orders::init();
+		CTLab_Cleanup::init();
 		CTLab_Start::init();
 		CTLab_Front::init();
 		CTLab_Rest::init();
