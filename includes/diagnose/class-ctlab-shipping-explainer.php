@@ -122,6 +122,7 @@ class CTLab_Shipping_Explainer {
 		$sources = CTLab_Filter_Attributor::sources( 'woocommerce_package_rates' );
 		if ( ! empty( $sources ) ) {
 			try {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied on purpose so Preview shows what checkout shows (spec F8).
 				$filtered = apply_filters( 'woocommerce_package_rates', $before, $package );
 				$after    = is_array( $filtered ) ? $filtered : $before;
 			} catch ( Throwable $e ) {
@@ -154,11 +155,11 @@ class CTLab_Shipping_Explainer {
 			if ( isset( $before[ $rate_id ] ) || ! $rate instanceof WC_Shipping_Rate ) {
 				continue;
 			}
-			$row               = self::method_row( null, $zone_id );
-			$row['id']         = $rate->get_method_id();
+			$row                = self::method_row( null, $zone_id );
+			$row['id']          = $rate->get_method_id();
 			$row['instance_id'] = (int) $rate->get_instance_id();
-			$row['title']      = CTLab_Preview::plain( $rate->get_label() );
-			$out['methods'][]  = self::shown_row( $row, $rate );
+			$row['title']       = CTLab_Preview::plain( $rate->get_label() );
+			$out['methods'][]   = self::shown_row( $row, $rate );
 		}
 
 		if ( $failures > 0 ) {
@@ -259,6 +260,7 @@ class CTLab_Shipping_Explainer {
 		// WooCommerce's own filter for this rule. Code here may expect a cart, so it is guarded.
 		$filtered = $available;
 		try {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter (WC_Shipping_Free_Shipping::is_available), applied on purpose.
 			$filtered = (bool) apply_filters( 'woocommerce_shipping_' . $method->id . '_is_available', $available, $package, $method );
 		} catch ( Throwable $e ) {
 			$filtered = $available;
@@ -408,11 +410,11 @@ class CTLab_Shipping_Explainer {
 	 * @return array
 	 */
 	private static function shown_row( array $row, $rate ) {
-		$cost              = $rate instanceof WC_Shipping_Rate ? (float) $rate->get_cost() : 0.0;
-		$row['status']     = 'shown';
-		$row['title']      = $rate instanceof WC_Shipping_Rate ? CTLab_Preview::plain( $rate->get_label() ) : $row['title'];
-		$row['cost']       = $cost;
-		$row['rate_text']  = $cost > 0 ? CTLab_Preview::money( $cost ) : __( 'Free', 'checkout-test-lab-for-woocommerce' );
+		$cost               = $rate instanceof WC_Shipping_Rate ? (float) $rate->get_cost() : 0.0;
+		$row['status']      = 'shown';
+		$row['title']       = $rate instanceof WC_Shipping_Rate ? CTLab_Preview::plain( $rate->get_label() ) : $row['title'];
+		$row['cost']        = $cost;
+		$row['rate_text']   = $cost > 0 ? CTLab_Preview::money( $cost ) : __( 'Free', 'checkout-test-lab-for-woocommerce' );
 		$row['reason_code'] = '';
 		$row['reason']      = '';
 		return $row;

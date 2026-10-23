@@ -1,46 +1,28 @@
 <?php
 /**
- * DEV ONLY (not shipped in the ZIP). Creates N flagged test orders plus 5 real orders, for test T18.
+ * DEV ONLY (not shipped in the ZIP). Creates N flagged test orders plus 5 real (not flagged)
+ * control orders, for test T18. These orders are left on the site on purpose, for you to delete
+ * with "Delete all test orders" (the 5 real ones you delete by hand afterwards).
  *
  * Run from the plugin folder:
  *   D:\xampp\php\php.exe tests\make-test-orders.php 500
  *
- * Orders go to whatever order storage is active (HPOS or legacy). No email is sent while it runs.
+ * Orders are created with WooCommerce's order functions, so they go to whatever order storage
+ * is active (HPOS or legacy). No email is sent. Localhost only.
  *
  * @package CheckoutTestLab
  */
 
-if ( 'cli' !== PHP_SAPI ) {
-	exit( 'Run this from the command line only.' );
-}
+// Loads WordPress and refuses to run unless the site host is localhost.
+require __DIR__ . '/ctlab-test-helpers.php';
 
-$ctlab_count = isset( $argv[1] ) ? (int) $argv[1] : 50;
+$ctlab_count = isset( $argv[1] ) ? (int) $argv[1] : 500;
 if ( $ctlab_count < 1 || $ctlab_count > 5000 ) {
 	fwrite( STDERR, "Usage: php tests/make-test-orders.php <number of test orders, 1 to 5000>\n" );
 	exit( 1 );
 }
 
-// WordPress needs a host name when loaded from the command line.
-$_SERVER['HTTP_HOST']   = isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'localhost';
-$_SERVER['REQUEST_URI'] = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/';
-require dirname( __DIR__, 4 ) . '/wp-load.php';
-
-if ( ! class_exists( 'CTLab_Orders' ) || ! function_exists( 'wc_create_order' ) ) {
-	fwrite( STDERR, "Checkout Test Lab and WooCommerce must both be active.\n" );
-	exit( 1 );
-}
-
-// No emails while creating orders.
-add_filter( 'pre_wp_mail', '__return_false' );
-
-$ctlab_admins   = get_users(
-	array(
-		'role__in' => array( 'administrator', 'shop_manager' ),
-		'number'   => 1,
-		'fields'   => 'ID',
-	)
-);
-$ctlab_customer = $ctlab_admins ? (int) $ctlab_admins[0] : 0;
+$ctlab_customer = ctlab_t_admin_id();
 
 // Use a product that does not manage stock, so no stock levels change. Otherwise use a fee line.
 $ctlab_product = null;
@@ -75,13 +57,42 @@ function ctlab_dev_new_order( $customer_id, $product, $first_name ) {
 	return $order;
 }
 
+/**
+ * Compress a sorted list of IDs into ranges, for example "10-14, 20".
+ *
+ * @param int[] $ids IDs.
+ * @return string
+ */
+function ctlab_dev_ranges( array $ids ) {
+	sort( $ids );
+	$out   = array();
+	$start = null;
+	$prev  = null;
+	foreach ( $ids as $id ) {
+		if ( null !== $prev && $id === $prev + 1 ) {
+			$prev = $id;
+			continue;
+		}
+		if ( null !== $start ) {
+			$out[] = $start === $prev ? (string) $start : $start . '-' . $prev;
+		}
+		$start = $id;
+		$prev  = $id;
+	}
+	if ( null !== $start ) {
+		$out[] = $start === $prev ? (string) $start : $start . '-' . $prev;
+	}
+	return implode( ', ', $out );
+}
+
 $ctlab_results = array( 'processing', 'completed', 'on-hold', 'pending', 'cancelled' );
 $ctlab_start   = microtime( true );
 $ctlab_storage = Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ? 'HPOS' : 'legacy (posts)';
+$ctlab_flagged = array();
 
 echo "Order storage: {$ctlab_storage}\n";
 echo 'Line item: ' . ( $ctlab_product ? 'product #' . $ctlab_product->get_id() . ' "' . $ctlab_product->get_name() . '"' : 'fee line (no suitable product found)' ) . "\n";
-echo "Creating {$ctlab_count} flagged test orders...\n";
+echo "Creating {$ctlab_count} flagged test orders (billing name \"CTLab test\")...\n";
 
 // Group writes in transactions of 25 orders. On a local MySQL that flushes every single
 // write to disk, this is many times faster than one commit per query.
@@ -105,13 +116,14 @@ for ( $i = 1; $i <= $ctlab_count; $i++ ) {
 	$ctlab_order->set_payment_method_title( 'Test payment (Checkout Test Lab)' );
 	$ctlab_order->set_status( $ctlab_result );
 	$ctlab_order->save();
+	$ctlab_flagged[] = $ctlab_order->get_id();
 	if ( 0 === $i % 50 ) {
 		echo "  {$i} done\n";
 	}
 }
 wc_transaction_query( 'commit', true );
 
-echo "Creating 5 real (not flagged) orders...\n";
+echo "Creating 5 real (not flagged) control orders (billing name \"CTLab REAL control N\")...\n";
 $ctlab_real_ids = array();
 for ( $i = 1; $i <= 5; $i++ ) {
 	$ctlab_order = ctlab_dev_new_order( $ctlab_customer, $ctlab_product, 'CTLab REAL control ' . $i );
@@ -121,5 +133,6 @@ for ( $i = 1; $i <= 5; $i++ ) {
 }
 
 printf( "Done in %.1f s.\n", microtime( true ) - $ctlab_start );
+echo 'Flagged test order IDs (' . count( $ctlab_flagged ) . '): ' . ctlab_dev_ranges( $ctlab_flagged ) . "\n";
 echo 'Real control orders (must survive Delete all): ' . implode( ', ', $ctlab_real_ids ) . "\n";
 echo 'Flagged test orders now on the site: ' . CTLab_Orders::count() . "\n";

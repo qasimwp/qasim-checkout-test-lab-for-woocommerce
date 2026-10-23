@@ -24,6 +24,7 @@ if ( 'localhost' !== strtolower( (string) wp_parse_url( get_option( 'home' ), PH
 	fwrite( STDERR, "Refusing to run: this script changes store settings and only runs on a localhost site.\n" );
 	exit( 1 );
 }
+require __DIR__ . '/ctlab-snapshot.php';
 if ( ! class_exists( 'CTLab_Plugin' ) || ! function_exists( 'WC' ) ) {
 	fwrite( STDERR, "Checkout Test Lab and WooCommerce must both be active.\n" );
 	exit( 1 );

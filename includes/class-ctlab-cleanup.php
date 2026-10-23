@@ -33,6 +33,7 @@ class CTLab_Cleanup {
 	 * @param int $limit  Orders per batch.
 	 * @param int $before Only orders created before this Unix time; 0 for all.
 	 * @return array { deleted: int, remaining: int }
+	 * @throws Exception Re-thrown after rolling back the batch if WooCommerce fails to delete an order.
 	 */
 	public static function delete_batch( $limit = 25, $before = 0 ) {
 		$args = CTLab_Orders::query_args(

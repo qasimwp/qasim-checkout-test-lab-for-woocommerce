@@ -130,28 +130,28 @@ class CTLab_Rest {
 				'callback'            => array( __CLASS__, 'save_settings' ),
 				'permission_callback' => array( __CLASS__, 'permission' ),
 				'args'                => array(
-					'result'           => array(
+					'result'            => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => array( __CLASS__, 'validate_result' ),
 					),
-					'keep_stock'       => array(
+					'keep_stock'        => array(
 						'type'              => 'boolean',
 						'sanitize_callback' => 'rest_sanitize_boolean',
 						'validate_callback' => 'rest_validate_request_arg',
 					),
-					'send_emails'      => array(
+					'send_emails'       => array(
 						'type'              => 'boolean',
 						'sanitize_callback' => 'rest_sanitize_boolean',
 						'validate_callback' => 'rest_validate_request_arg',
 					),
-					'auto_remove_days' => array(
+					'auto_remove_days'  => array(
 						'type'              => 'integer',
 						'enum'              => CTLab_Settings::AUTO_REMOVE_CHOICES,
 						'sanitize_callback' => 'absint',
 						'validate_callback' => 'rest_validate_request_arg',
 					),
-					'show_help_link'   => array(
+					'show_help_link'    => array(
 						'type'              => 'boolean',
 						'sanitize_callback' => 'rest_sanitize_boolean',
 						'validate_callback' => 'rest_validate_request_arg',
@@ -414,7 +414,8 @@ class CTLab_Rest {
 	 */
 	public static function save_settings( WP_REST_Request $request ) {
 		$changes = array();
-		foreach ( array( 'result', 'keep_stock', 'send_emails', 'auto_remove_days', 'show_help_link' ) as $key ) {			if ( null !== $request->get_param( $key ) ) {
+		foreach ( array( 'result', 'keep_stock', 'send_emails', 'auto_remove_days', 'show_help_link' ) as $key ) {
+			if ( null !== $request->get_param( $key ) ) {
 				$changes[ $key ] = $request->get_param( $key );
 			}
 		}
@@ -662,7 +663,16 @@ class CTLab_Rest {
 			}
 			$product_id   = filter_var( $item['product_id'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1 ) ) );
 			$variation_id = isset( $item['variation_id'] ) ? filter_var( $item['variation_id'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 0 ) ) ) : 0;
-			$qty          = isset( $item['qty'] ) ? filter_var( $item['qty'], FILTER_VALIDATE_INT, array( 'options' => array( 'min_range' => 1, 'max_range' => 99 ) ) ) : 1;
+			$qty          = isset( $item['qty'] ) ? filter_var(
+				$item['qty'],
+				FILTER_VALIDATE_INT,
+				array(
+					'options' => array(
+						'min_range' => 1,
+						'max_range' => 99,
+					),
+				)
+			) : 1;
 			if ( false === $product_id || false === $variation_id || false === $qty ) {
 				return $error;
 			}

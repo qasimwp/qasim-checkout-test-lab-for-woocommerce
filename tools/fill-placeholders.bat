@@ -1,0 +1,36 @@
+@echo off
+rem DEV ONLY. Replaces every OWNER_ placeholder in the plugin files in one pass.
+rem
+rem 1. Check or change the four values below.
+rem 2. Run from the plugin folder:
+rem      cd /d D:\xampp\htdocs\demo\wp-content\plugins\checkout-test-lab-for-woocommerce
+rem      tools\fill-placeholders.bat
+rem 3. Then build:  tools\build-zip.bat   (it stops if any OWNER_ placeholder is left)
+rem
+rem Files are written as UTF-8 without a byte-order mark (a BOM would break PHP output).
+
+setlocal
+cd /d "%~dp0.."
+
+rem ---- Values (the owner gave these earlier; confirm them before running) ----
+set "OWNER_NAME=Muhammad Qasim"
+set "OWNER_WPORG_USERNAME=qasimwp"
+set "OWNER_SITE_URL=https://qasim-wordpress-developer.com/"
+set "OWNER_SUPPORT_URL=https://qasim-wordpress-developer.com/"
+rem ---------------------------------------------------------------------------
+
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$enc = New-Object System.Text.UTF8Encoding($false);" ^
+  "$map = @{ 'OWNER_WPORG_USERNAME' = $env:OWNER_WPORG_USERNAME; 'OWNER_SUPPORT_URL' = $env:OWNER_SUPPORT_URL; 'OWNER_SITE_URL' = $env:OWNER_SITE_URL; 'OWNER_NAME' = $env:OWNER_NAME };" ^
+  "$files = @('checkout-test-lab-for-woocommerce.php', 'uninstall.php', 'readme.txt') + (Get-ChildItem -Recurse -File -Path includes, assets | ForEach-Object { $_.FullName });" ^
+  "foreach ($f in $files) { $p = (Resolve-Path $f).Path; $t = [System.IO.File]::ReadAllText($p); $n = $t; foreach ($k in @('OWNER_WPORG_USERNAME','OWNER_SUPPORT_URL','OWNER_SITE_URL','OWNER_NAME')) { $n = $n.Replace($k, $map[$k]) }; if ($n -ne $t) { [System.IO.File]::WriteAllText($p, $n, $enc); Write-Output ('Filled: ' + $f) } }"
+
+echo.
+echo Placeholders still present (should list nothing):
+findstr /s /n /c:"OWNER_" "checkout-test-lab-for-woocommerce.php" "uninstall.php" "readme.txt" "includes\*" "assets\*"
+if %errorlevel%==0 (
+	echo Some placeholders are left; see above.
+	exit /b 1
+)
+echo None.
+exit /b 0

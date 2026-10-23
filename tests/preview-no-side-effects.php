@@ -32,6 +32,7 @@ if ( 'localhost' !== strtolower( (string) wp_parse_url( get_option( 'home' ), PH
 	fwrite( STDERR, "Refusing to run: localhost only.\n" );
 	exit( 1 );
 }
+require __DIR__ . '/ctlab-snapshot.php';
 
 global $wpdb;
 $ctlab_admin = get_users(

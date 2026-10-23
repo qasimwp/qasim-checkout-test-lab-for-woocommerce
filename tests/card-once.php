@@ -20,6 +20,12 @@ $_SERVER['HTTP_HOST']   = isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST']
 $_SERVER['REQUEST_URI'] = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/';
 require dirname( __DIR__, 4 ) . '/wp-load.php';
 
+if ( 'localhost' !== strtolower( (string) wp_parse_url( get_option( 'home' ), PHP_URL_HOST ) ) ) {
+	fwrite( STDERR, "Refusing to run: localhost only.\n" );
+	exit( 1 );
+}
+require __DIR__ . '/ctlab-snapshot.php';
+
 if ( ! class_exists( 'CTLab_Front' ) ) {
 	fwrite( STDERR, "Checkout Test Lab must be active.\n" );
 	exit( 1 );

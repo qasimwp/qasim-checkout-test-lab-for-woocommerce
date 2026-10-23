@@ -53,7 +53,23 @@ class CTLab_Plugin {
 		CTLab_Rest::init();
 		if ( is_admin() ) {
 			CTLab_Admin::init();
+			add_action( 'admin_init', array( __CLASS__, 'privacy_policy_content' ) );
 		}
+	}
+
+	/**
+	 * Suggested text for the site's privacy policy (Settings > Privacy).
+	 *
+	 * @return void
+	 */
+	public static function privacy_policy_content() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+		wp_add_privacy_policy_content(
+			__( 'Checkout Test Lab for WooCommerce', 'checkout-test-lab-for-woocommerce' ),
+			wp_kses_post( wpautop( __( 'Checkout Test Lab stores test-customer details you enter and test orders you create on your own site only. It sends no data anywhere.', 'checkout-test-lab-for-woocommerce' ) ) )
+		);
 	}
 
 	/**

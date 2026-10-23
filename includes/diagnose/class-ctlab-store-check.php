@@ -814,9 +814,9 @@ class CTLab_Store_Check {
 			}
 		}
 		$classes = array(
-			'WpFastestCache'                                => 'WP Fastest Cache',
+			'WpFastestCache'                               => 'WP Fastest Cache',
 			'SiteGround_Optimizer\Supercacher\Supercacher' => 'SiteGround Optimizer',
-			'Cache_Enabler'                                 => 'Cache Enabler',
+			'Cache_Enabler'                                => 'Cache Enabler',
 		);
 		foreach ( $classes as $class => $name ) {
 			if ( class_exists( $class, false ) ) {

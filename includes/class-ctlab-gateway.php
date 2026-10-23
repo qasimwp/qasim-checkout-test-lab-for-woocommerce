@@ -75,7 +75,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 			esc_html__( 'Open Test Lab', 'checkout-test-lab-for-woocommerce' )
 		);
 		// Hide the Save button WooCommerce prints under gateway settings.
-		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WooCommerce reads this global to hide its Save button.
+		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's own global (html-admin-settings.php:180); the name cannot be prefixed.
 	}
 
 	/**

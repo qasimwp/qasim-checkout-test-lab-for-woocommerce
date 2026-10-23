@@ -73,7 +73,7 @@ class CTLab_Preview {
 			'address_1' => '',
 			'address_2' => '',
 		);
-		$notes = array();
+		$notes       = array();
 
 		// Lines, priced the way the cart prices them.
 		$lines = array();
@@ -306,15 +306,15 @@ class CTLab_Preview {
 		$tax   = $context['items_tax'];
 
 		return array(
-			'country_text'  => isset( $countries[ $country ] ) ? self::plain( $countries[ $country ] ) : $country,
-			'state_text'    => is_array( $states ) && isset( $states[ $state ] ) ? self::plain( $states[ $state ] ) : $state,
-			'items_text'    => implode( ', ', $item_texts ),
-			'items_amount'  => self::money( $items ),
+			'country_text'    => isset( $countries[ $country ] ) ? self::plain( $countries[ $country ] ) : $country,
+			'state_text'      => is_array( $states ) && isset( $states[ $state ] ) ? self::plain( $states[ $state ] ) : $state,
+			'items_text'      => implode( ', ', $item_texts ),
+			'items_amount'    => self::money( $items ),
 			'shipping_amount' => self::money( $shipping_cost ),
-			'tax_amount'    => self::money( $tax ),
-			'total_amount'  => self::money( $items + $shipping_cost + $tax ),
-			'total_value'   => $items + $shipping_cost + $tax,
-			'taxes_on'      => wc_tax_enabled(),
+			'tax_amount'      => self::money( $tax ),
+			'total_amount'    => self::money( $items + $shipping_cost + $tax ),
+			'total_value'     => $items + $shipping_cost + $tax,
+			'taxes_on'        => wc_tax_enabled(),
 		);
 	}
 

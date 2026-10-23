@@ -40,7 +40,7 @@ class CTLab_Admin {
 	 * @return void
 	 */
 	public static function menu() {
-		$suffix = add_submenu_page(
+		$suffix            = add_submenu_page(
 			'woocommerce',
 			__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ),
 			__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ),
@@ -78,7 +78,7 @@ class CTLab_Admin {
 			return;
 		}
 		$dismiss_url = wp_nonce_url( admin_url( 'admin-post.php?action=ctlab_dismiss_notice' ), 'ctlab_dismiss_notice' );
-		$message = sprintf(
+		$message     = sprintf(
 			/* translators: 1: opening link tag, 2: closing link tag. */
 			esc_html__( 'Checkout Test Lab is ready. %1$sOpen Test Lab%2$s to run your first test.', 'checkout-test-lab-for-woocommerce' ),
 			'<a href="' . esc_url( CTLab_Start::lab_url() ) . '">',

@@ -25,6 +25,7 @@ if ( 'localhost' !== strtolower( (string) wp_parse_url( get_option( 'home' ), PH
 	fwrite( STDERR, "Refusing to run: this script changes store settings and only runs on a localhost site.\n" );
 	exit( 1 );
 }
+require __DIR__ . '/ctlab-snapshot.php';
 if ( ! class_exists( 'CTLab_Plugin' ) ) {
 	fwrite( STDERR, "Checkout Test Lab must be active.\n" );
 	exit( 1 );
@@ -624,7 +625,7 @@ ctlab_scenario(
 		$cod     = ctlab_row( $methods, 'cod' );
 		echo '      dev method: ' . $dev['status'] . ' ' . $dev['reason_code'] . ' "' . $dev['reason'] . "\"\n";
 		echo '      cod (has block support): ' . $cod['status'] . ' ' . $cod['reason_code'] . "\n";
-		ctlab_assert( 'no_block_support for the dev method; cod is not marked', 'no_block_support' === $dev['reason_code'] && 'no_block_support' !== $cod['reason_code'] );
+		ctlab_assert( 'dev method: shown with the honest block_support_unconfirmed warning (not a definite "not supported"); cod is not marked', 'shown' === $dev['status'] && 'block_support_unconfirmed' === $dev['reason_code'] && false !== strpos( $dev['reason'], 'could not confirm' ) && '' === $cod['reason_code'] );
 		ctlab_assert( 'our own test payment method is never listed', 'missing' === ctlab_row( $methods, 'ctlab_test' )['status'] );
 	}
 );

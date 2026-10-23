@@ -307,7 +307,7 @@ Every hidden shipping or payment method gets a `reason_code`, a plain sentence, 
 
 ### F13 Uninstall (M13)
 
-`uninstall.php` (guard with `defined( 'WP_UNINSTALL_PLUGIN' )`) deletes the three options and the `_ctlab_session` user meta for all users, and unschedules the Action Scheduler action if the function exists. It does not delete test orders.
+`uninstall.php` (guard with `defined( 'WP_UNINSTALL_PLUGIN' )`) deletes the three options and the `_ctlab_session` user meta for all users, and unschedules the Action Scheduler action if the function exists. It does not delete test orders. (Phase 5 addition, proposed: it also deletes `woocommerce_ctlab_test_settings`, the option WooCommerce keeps for the test payment method, and the two per-user dismissal options `ctlab_dismissed_plugins_notice` and `ctlab_dismissed_first_run`, so nothing of the plugin is left.)
 
 ---
 
@@ -466,7 +466,7 @@ After the third successful test (`success_count` reaches 3), show one dismissibl
 | Code | Sentence | Fix link |
 | --- | --- | --- |
 | `gateway_disabled` | Switched off. | Payments settings |
-| `no_block_support` | Not supported by the block checkout. Switch the checkout page to the classic shortcode or ask the plugin's developer for block support. | Payments settings |
+| `block_support_unconfirmed` | We could not confirm block checkout support. If it does not show at checkout, ask the plugin's developer, or switch to the classic checkout. (Owner change, Phase 5: replaces `no_block_support`. Support is confirmed only when a block integration is registered under the payment method's ID; a missing match is not proof, so the method is listed as switched on with this warning, never as a definite "not supported".) | Payments settings |
 | `cod_shipping_restriction` | Cash on delivery is limited to certain shipping methods and none of them matches. | That gateway's settings |
 | `cod_virtual` | Cash on delivery is not allowed for virtual items. | That gateway's settings |
 | `bacs_no_accounts` | Shows, but no bank account details are set, so customers will not know where to send money. (Bank transfer does not hide itself without account details in WooCommerce 11.1.2, so this is a warning on a shown method, not a hiding reason.) | That payment method's settings |
@@ -527,7 +527,7 @@ Each check returns `{ code, status: "pass" | "warn" | "fail" | "info", title, me
 | --- | --- |
 | Customer page view | 0 assets and 0 queries from this plugin |
 | Admin outside our screen | 0 assets and 0 notices (except the one dismissible Plugins-screen notice) |
-| Package | under 150 KB zipped; under 40 KB of JavaScript; no images in the plugin folder |
+| Package | under 150 KB zipped; under 60 KB of JavaScript in total for assets/*.js (owner change, Phase 5: raised from 40 KB; no minified copy and no build step); no images in the plugin folder |
 | Preview | under 3 seconds on a 50-product store (measure and report); at most 20 cart lines |
 | Store check | options and counts only |
 | Cleanup | 25 orders per request |

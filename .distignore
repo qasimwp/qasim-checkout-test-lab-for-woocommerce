@@ -1,0 +1,13 @@
+.git
+.gitignore
+.distignore
+vendor
+node_modules
+tests
+tools
+build
+composer.json
+composer.lock
+phpcs.xml.dist
+CHECKOUT-TEST-LAB-BUILD-SPEC.md
+*.zip

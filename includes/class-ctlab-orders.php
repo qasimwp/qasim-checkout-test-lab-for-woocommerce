@@ -52,7 +52,7 @@ class CTLab_Orders {
 	}
 
 	/**
-	 * wc_get_orders() arguments that match flagged test orders only (both marks).
+	 * Arguments for wc_get_orders() that match flagged test orders only (both marks).
 	 * Works on HPOS and legacy storage (checked in Phase 0, spike P0-S3).
 	 *
 	 * @param array $extra  Extra query arguments.
@@ -63,8 +63,8 @@ class CTLab_Orders {
 		$args = array_merge(
 			array(
 				'created_via' => self::CREATED_VIA,
-				'meta_key'    => self::FLAG_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- Needed to match only flagged orders.
-				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value -- See above.
+				'meta_key'    => self::FLAG_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only the plugin's own screens and cleanup run this, never a customer page; both marks are required so a real order can never match.
+				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- See above.
 				'status'      => self::statuses(),
 			),
 			$extra
@@ -261,11 +261,11 @@ class CTLab_Orders {
 	 * Turn off emails for test orders with "Send order emails" off.
 	 *
 	 * @param bool  $enabled Whether the email is enabled.
-	 * @param mixed $object  The email's object, usually an order.
+	 * @param mixed $email_object The email's object, usually an order.
 	 * @return bool
 	 */
-	public static function filter_email_enabled( $enabled, $object = null ) {
-		if ( $enabled && self::is_flagged( $object ) && ! self::get_opts( $object )['send_emails'] ) {
+	public static function filter_email_enabled( $enabled, $email_object = null ) {
+		if ( $enabled && self::is_flagged( $email_object ) && ! self::get_opts( $email_object )['send_emails'] ) {
 			return false;
 		}
 		return $enabled;

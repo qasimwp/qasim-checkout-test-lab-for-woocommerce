@@ -25,10 +25,10 @@ class CTLab_Payment_Explainer {
 	 * @return array[] Method objects.
 	 */
 	public static function explain( array $context, array $shipping ) {
-		$methods       = array();
-		$block         = self::checkout_uses_blocks();
-		$registered    = $block ? self::block_registered_names() : array();
-		$zero_total    = $context['items_total'] + self::first_shipping_cost( $shipping ) <= 0;
+		$methods        = array();
+		$block          = self::checkout_uses_blocks();
+		$registered     = $block ? self::block_registered_names() : array();
+		$zero_total     = $context['items_total'] + self::first_shipping_cost( $shipping ) <= 0;
 		$shown_rate_ids = self::shown_rate_ids( $shipping );
 
 		foreach ( WC()->payment_gateways()->payment_gateways() as $id => $gateway ) {
@@ -52,7 +52,13 @@ class CTLab_Payment_Explainer {
 				continue;
 			}
 			if ( $block && ! isset( $registered[ $id ] ) ) {
-				$methods[] = self::hidden( $row, 'no_block_support', __( 'Not supported by the block checkout. Switch the checkout page to the classic checkout, or ask the plugin\'s developer for block support.', 'checkout-test-lab-for-woocommerce' ), __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
+				// Support is certain only when a block integration is registered under this ID. A plugin could
+				// register under another name, so a missing match is reported as unconfirmed, not as "not supported".
+				$row['reason_code'] = 'block_support_unconfirmed';
+				$row['reason']      = __( 'We could not confirm block checkout support. If it does not show at checkout, ask the plugin\'s developer, or switch to the classic checkout.', 'checkout-test-lab-for-woocommerce' );
+				$row['fix_label']   = __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' );
+				$row['fix_url']     = esc_url_raw( CTLab_Fix_Links::url( 'payments' ) );
+				$methods[]          = $row;
 				continue;
 			}
 			if ( $zero_total ) {
