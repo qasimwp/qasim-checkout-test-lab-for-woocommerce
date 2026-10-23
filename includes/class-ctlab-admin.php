@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class CTLab_Admin {
 
-	const SUPPORT_URL = 'https://qasim-wordpress-developer.com/';
+	const SUPPORT_URL = 'https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/';
 
 	/**
 	 * Hook suffix returned by add_submenu_page().

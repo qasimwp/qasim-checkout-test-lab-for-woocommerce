@@ -12,11 +12,11 @@ rem Files are written as UTF-8 without a byte-order mark (a BOM would break PHP 
 setlocal
 cd /d "%~dp0.."
 
-rem ---- Values (the owner gave these earlier; confirm them before running) ----
+rem ---- Values (confirmed by the owner in the Phase 6 message) ----
 set "OWNER_NAME=Muhammad Qasim"
 set "OWNER_WPORG_USERNAME=qasimwp"
 set "OWNER_SITE_URL=https://qasim-wordpress-developer.com/"
-set "OWNER_SUPPORT_URL=https://qasim-wordpress-developer.com/"
+set "OWNER_SUPPORT_URL=https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/"
 rem ---------------------------------------------------------------------------
 
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
@@ -27,8 +27,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 
 echo.
 echo Placeholders still present (should list nothing):
-findstr /s /n /c:"OWNER_" "checkout-test-lab-for-woocommerce.php" "uninstall.php" "readme.txt" "includes\*" "assets\*"
-if %errorlevel%==0 (
+rem Same file list as above, so nothing outside the shipped files (spec, tools, vendor, .git) is reported.
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$files = @('checkout-test-lab-for-woocommerce.php', 'uninstall.php', 'readme.txt') + (Get-ChildItem -Recurse -File -Path includes, assets | ForEach-Object { $_.FullName });" ^
+  "$hits = Select-String -Path $files -SimpleMatch 'OWNER_';" ^
+  "if ($hits) { $hits | ForEach-Object { Write-Output ($_.Path + ':' + $_.LineNumber + ': ' + $_.Line.Trim()) }; exit 1 } else { exit 0 }"
+if errorlevel 1 (
 	echo Some placeholders are left; see above.
 	exit /b 1
 )

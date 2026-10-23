@@ -390,6 +390,11 @@ function ctlab_t_cleanup() {
 }
 register_shutdown_function( 'ctlab_t_cleanup' );
 
+// Running as a user makes WooCommerce re-save that user's saved cart; put every saved cart back exactly,
+// once before the script's "after" fingerprint and again at shutdown (ctlab-snapshot.php).
+ctlab_t_protect_usermeta( '\_woocommerce\_persistent\_cart%' );
+require_once __DIR__ . '/ctlab-snapshot.php';
+
 /**
  * Start tracking WooCommerce session rows so the ones HTTP calls create can be removed.
  *

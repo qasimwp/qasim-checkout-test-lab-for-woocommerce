@@ -1,5 +1,5 @@
 === Checkout Test Lab for WooCommerce ===
-Contributors: OWNER_WPORG_USERNAME
+Contributors: qasimwp
 Tags: woocommerce, test order, checkout, payment gateway, shipping
 Requires at least: 6.5
 Tested up to: 7.1

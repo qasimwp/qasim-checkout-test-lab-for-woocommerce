@@ -79,6 +79,8 @@ installed source code before using it.
 | `OWNER_SITE_URL` | Author website | Plugin header `Author URI` |
 | `OWNER_SUPPORT_URL` | Page where users can ask the developer for help | "Ask the developer" link |
 
+Filled in Phase 6 (owner values): `OWNER_NAME` = Muhammad Qasim; `OWNER_WPORG_USERNAME` = qasimwp; `OWNER_SITE_URL` = https://qasim-wordpress-developer.com/ (Author URI); `OWNER_SUPPORT_URL` = https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/. The Plugin URI is the plugin's own page, https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/, as the owner set in Phase 0 (section 3 says `OWNER_SITE_URL`; the owner's value wins).
+
 ---
 
 ## 3. Compatibility and coding rules
