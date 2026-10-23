@@ -195,6 +195,17 @@ class CTLab_Rest {
 				'args'                => array(),
 			)
 		);
+
+		register_rest_route(
+			self::NS,
+			'/check',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'store_check' ),
+				'permission_callback' => array( __CLASS__, 'permission' ),
+				'args'                => array(),
+			)
+		);
 	}
 
 	/* ---------- Callbacks ---------- */
@@ -401,6 +412,17 @@ class CTLab_Rest {
 	 */
 	public static function cleanup() {
 		return rest_ensure_response( CTLab_Cleanup::delete_batch( 25 ) );
+	}
+
+	/**
+	 * POST /check: run the twelve store checks. The diagnose classes load only here.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function store_check() {
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-fix-links.php';
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-store-check.php';
+		return rest_ensure_response( CTLab_Store_Check::run() );
 	}
 
 	/* ---------- Helpers ---------- */

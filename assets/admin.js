@@ -134,6 +134,15 @@
 		not_test_order: [ 'error', __( 'That order is not a test order, so it was not deleted.', 'checkout-test-lab-for-woocommerce' ) ]
 	};
 
+	/* ---------- Status words (an icon and a word, never colour alone) ---------- */
+
+	var STATUS = {
+		fail: { icon: '✕', label: __( 'Fail', 'checkout-test-lab-for-woocommerce' ) },
+		warn: { icon: '!', label: __( 'Warning', 'checkout-test-lab-for-woocommerce' ) },
+		info: { icon: 'i', label: __( 'Info', 'checkout-test-lab-for-woocommerce' ) },
+		pass: { icon: '✓', label: __( 'OK', 'checkout-test-lab-for-woocommerce' ) }
+	};
+
 	/* ---------- Tabs ---------- */
 
 	var TABS = [
@@ -163,6 +172,9 @@
 			}
 			panels[ tab.id ].hidden = ! active;
 		} );
+		if ( 'check' === id && ! checkLoaded ) {
+			runCheck();
+		}
 		if ( 'orders' === id && ! ordersLoaded ) {
 			ordersLoaded = true;
 			loadOrders( 1 );
@@ -197,10 +209,27 @@
 		return panel;
 	}
 
-	function statusStrip() {
-		return el( 'p', { className: 'ctlab-strip' }, [
-			el( 'a', { href: '#check', text: __( 'Run a quick check', 'checkout-test-lab-for-woocommerce' ) } )
+	var strip = el( 'p', { className: 'ctlab-strip' } );
+
+	function drawStrip() {
+		if ( ! data.lastCheck ) {
+			replaceContent( strip, [ el( 'a', { href: '#check', text: __( 'Run a quick check', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+			return;
+		}
+		strip.className = 'ctlab-strip ctlab-strip--' + data.lastCheck.status;
+		replaceContent( strip, [
+			el( 'span', { className: 'ctlab-badge ctlab-badge--' + data.lastCheck.status }, [
+				el( 'span', { 'aria-hidden': 'true', text: STATUS[ data.lastCheck.status ].icon + ' ' } ),
+				STATUS[ data.lastCheck.status ].label
+			] ),
+			document.createTextNode( ' ' + data.lastCheck.verdict + ' ' ),
+			el( 'a', { href: '#check', text: __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) } )
 		] );
+	}
+
+	function statusStrip() {
+		drawStrip();
+		return strip;
 	}
 
 	function sessionChip() {
@@ -625,11 +654,99 @@
 		] );
 	}
 
-	/* ======================= Tab 2: Checkout check (placeholder) ======================= */
+	/* ======================= Tab 2: Checkout check ======================= */
+
+	var checkBody = el( 'div', { className: 'ctlab-check-body' } );
+	var checkLoaded = false;
+	var recheckButton;
+
+	function runCheck() {
+		checkLoaded = true;
+		recheckButton.disabled = true;
+		replaceContent( checkBody, [ el( 'p', { className: 'ctlab-checking', text: __( 'Checking…', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+		announce( __( 'Checking…', 'checkout-test-lab-for-woocommerce' ) );
+		apiFetch( { path: '/ctlab/v1/check', method: 'POST' } ).then( function ( response ) {
+			recheckButton.disabled = false;
+			data.lastCheck = { verdict: response.verdict, status: response.status, checked_at_text: response.checked_at_text };
+			drawStrip();
+			drawCheck( response );
+			announce( response.verdict + ( response.changed.length ? ' ' + response.changed.join( ' ' ) : '' ) );
+		} ).catch( function ( error ) {
+			recheckButton.disabled = false;
+			replaceContent( checkBody, [ noticeBox( 'error', errorMessage( error ) ) ] );
+			announce( errorMessage( error ) );
+		} );
+	}
+
+	function checkItem( check ) {
+		var info = STATUS[ check.status ] || STATUS.info;
+		var parts = [
+			el( 'p', { className: 'ctlab-check__head' }, [
+				el( 'span', { className: 'ctlab-badge ctlab-badge--' + check.status }, [
+					el( 'span', { 'aria-hidden': 'true', text: info.icon + ' ' } ),
+					info.label
+				] ),
+				' ',
+				el( 'strong', { text: check.title } )
+			] )
+		];
+		if ( check.meaning ) {
+			parts.push( el( 'p', { className: 'ctlab-check__text', text: ( 'pass' === check.status ? '' : __( 'What it means:', 'checkout-test-lab-for-woocommerce' ) + ' ' ) + check.meaning } ) );
+		}
+		if ( check.action ) {
+			parts.push( el( 'p', { className: 'ctlab-check__text', text: __( 'What to do:', 'checkout-test-lab-for-woocommerce' ) + ' ' + check.action } ) );
+		}
+		if ( check.fix_url ) {
+			/* translators: %s: check title. */
+			parts.push( el( 'p', {}, [ el( 'a', { className: 'button', href: check.fix_url, 'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), check.title ), text: __( 'Fix', 'checkout-test-lab-for-woocommerce' ) } ) ] ) );
+		}
+		return el( 'li', { className: 'ctlab-check ctlab-check--' + check.status }, parts );
+	}
+
+	function drawCheck( response ) {
+		var byStatus = { fail: [], warn: [], info: [], pass: [] };
+		response.checks.forEach( function ( check ) {
+			( byStatus[ check.status ] || byStatus.info ).push( check );
+		} );
+		var problems = byStatus.fail.concat( byStatus.warn, byStatus.info );
+		var children = [
+			el( 'p', { className: 'ctlab-verdict ctlab-verdict--' + response.status }, [
+				el( 'span', { className: 'ctlab-badge ctlab-badge--' + response.status }, [
+					el( 'span', { 'aria-hidden': 'true', text: STATUS[ response.status ].icon + ' ' } ),
+					STATUS[ response.status ].label
+				] ),
+				' ',
+				el( 'strong', { text: response.verdict } )
+			] ),
+			/* translators: %s: date and time. */
+			el( 'p', { className: 'description', text: sprintf( __( 'Last checked %s', 'checkout-test-lab-for-woocommerce' ), response.checked_at_text ) } )
+		];
+		if ( response.changed.length ) {
+			children.push( el( 'p', { className: 'ctlab-changed', text: __( 'Changed since last check:', 'checkout-test-lab-for-woocommerce' ) + ' ' + response.changed.join( '; ' ) + '.' } ) );
+		}
+		if ( problems.length ) {
+			children.push( el( 'ul', { className: 'ctlab-checks' }, problems.map( checkItem ) ) );
+		}
+		if ( byStatus.pass.length ) {
+			children.push( el( 'details', { className: 'ctlab-passed' }, [
+				/* translators: %d: number of checks. */
+				el( 'summary', { text: sprintf( _n( '%d check passed (show or hide)', '%d checks passed (show or hide)', byStatus.pass.length, 'checkout-test-lab-for-woocommerce' ), byStatus.pass.length ) } ),
+				el( 'ul', { className: 'ctlab-checks' }, byStatus.pass.map( checkItem ) )
+			] ) );
+		}
+		replaceContent( checkBody, children );
+	}
 
 	function checkPanel() {
-		return el( 'div', { className: 'ctlab-placeholder' }, [
-			el( 'p', { text: __( 'Checkout check is coming in the next build.', 'checkout-test-lab-for-woocommerce' ) } )
+		recheckButton = el( 'button', {
+			type: 'button',
+			className: 'button button-primary',
+			text: __( 'Recheck', 'checkout-test-lab-for-woocommerce' ),
+			onClick: runCheck
+		} );
+		return el( 'div', { className: 'ctlab-check-panel' }, [
+			el( 'p', { className: 'ctlab-check-actions' }, [ recheckButton ] ),
+			checkBody
 		] );
 	}
 

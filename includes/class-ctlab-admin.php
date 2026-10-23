@@ -199,9 +199,28 @@ class CTLab_Admin {
 				'result'  => (string) $session['result'],
 			),
 			'firstRun'      => ! CTLab_Settings::is_dismissed( 'first_run' ),
+			'lastCheck'     => self::last_check(),
 			'now'           => time(),
 			'notice'        => $notice,
 			'newProductUrl' => admin_url( 'post-new.php?post_type=product' ),
+		);
+	}
+
+	/**
+	 * Verdict of the last Checkout check for the Tab 1 status strip, or null before the first run.
+	 * Reads the saved option only; the check classes are not loaded here.
+	 *
+	 * @return array|null
+	 */
+	private static function last_check() {
+		$last = get_option( 'ctlab_last_check', array() );
+		if ( ! is_array( $last ) || empty( $last['time'] ) || empty( $last['verdict'] ) ) {
+			return null;
+		}
+		return array(
+			'verdict'         => (string) $last['verdict'],
+			'status'          => (string) $last['status'],
+			'checked_at_text' => (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ),
 		);
 	}
 

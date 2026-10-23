@@ -217,6 +217,92 @@
 	margin-block-start: 24px;
 }
 
+/* Checkout check: every status has an icon and a word; colour is only a hint. */
+
+.ctlab .ctlab-badge {
+	display: inline-block;
+	min-inline-size: 5.5em;
+	padding-block: 1px;
+	padding-inline: 6px;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.ctlab .ctlab-badge--fail {
+	color: #b32d2e;
+}
+
+.ctlab .ctlab-badge--warn {
+	color: #8a6300;
+}
+
+.ctlab .ctlab-badge--info {
+	color: #2271b1;
+}
+
+.ctlab .ctlab-badge--pass {
+	color: #007017;
+}
+
+.ctlab .ctlab-verdict {
+	margin-block: 8px 0;
+	font-size: 15px;
+}
+
+.ctlab .ctlab-changed {
+	padding-block: 6px;
+	padding-inline: 10px;
+	border-inline-start: 4px solid #2271b1;
+	background: #f0f6fc;
+}
+
+.ctlab .ctlab-checks {
+	margin: 0;
+	max-inline-size: 960px;
+}
+
+.ctlab .ctlab-check {
+	margin-block: 0 8px;
+	padding-block: 8px;
+	padding-inline: 12px;
+	border: 1px solid #c3c4c7;
+	border-inline-start-width: 4px;
+	background: #fff;
+}
+
+.ctlab .ctlab-check--fail {
+	border-inline-start-color: #d63638;
+}
+
+.ctlab .ctlab-check--warn {
+	border-inline-start-color: #dba617;
+}
+
+.ctlab .ctlab-check--info {
+	border-inline-start-color: #2271b1;
+}
+
+.ctlab .ctlab-check--pass {
+	border-inline-start-color: #00a32a;
+}
+
+.ctlab .ctlab-check p {
+	margin-block: 4px;
+}
+
+.ctlab .ctlab-passed summary {
+	margin-block: 12px 8px;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.ctlab .ctlab-strip .ctlab-badge {
+	margin-inline-end: 4px;
+}
+
 @media (max-width: 600px) {
 	.ctlab .ctlab-step {
 		padding-inline: 10px;
