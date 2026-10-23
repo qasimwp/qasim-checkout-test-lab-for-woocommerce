@@ -379,6 +379,9 @@
 		if ( startButton ) {
 			startButton.disabled = ! state.items.length;
 		}
+		if ( previewButton ) {
+			previewButton.disabled = ! state.items.length;
+		}
 	}
 
 	/**
@@ -722,15 +725,71 @@
 
 	/* ----- Buttons ----- */
 
-	function actions() {
-		var message = el( 'div', { className: 'ctlab-start-message' } );
+	var startMessage = el( 'div', { className: 'ctlab-start-message' } );
+	var previewHolder = el( 'div', { className: 'ctlab-preview-holder' } );
 
+	function itemsPayload( items ) {
+		return items.map( function ( item ) {
+			return { product_id: item.product_id, variation_id: item.variation_id, qty: item.qty };
+		} );
+	}
+
+	/**
+	 * Create a test and open the checkout. Used by Start and by "Run this exact cart".
+	 *
+	 * @param {Object} choices items, coupon, customer.
+	 * @param {Element} button Button to disable while working.
+	 * @param {Element} messageArea Where an error is shown.
+	 */
+	function startTest( choices, button, messageArea ) {
+		if ( state.busy ) {
+			return;
+		}
+		if ( ! choices.items.length ) {
+			announce( __( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) );
+			return;
+		}
+		state.busy = true;
+		button.disabled = true;
+		clear( messageArea );
+		announce( __( 'Starting the test…', 'checkout-test-lab-for-woocommerce' ) );
+		apiFetch( {
+			path: '/ctlab/v1/session',
+			method: 'POST',
+			data: {
+				items: choices.items,
+				coupon: choices.coupon,
+				customer: choices.customer,
+				result: state.result,
+				keep_stock: state.keepStock,
+				send_emails: state.sendEmails
+			}
+		} ).then( function ( response ) {
+			announce( __( 'Opening the checkout…', 'checkout-test-lab-for-woocommerce' ) );
+			window.location.assign( response.start_url );
+		} ).catch( function ( error ) {
+			state.busy = false;
+			button.disabled = false;
+			messageArea.appendChild( noticeBox( 'error', errorMessage( error ) ) );
+			announce( errorMessage( error ) );
+		} );
+	}
+
+	function currentChoices() {
+		return {
+			items: itemsPayload( state.items ),
+			coupon: state.coupon,
+			customer: { country: state.country, state: state.state, postcode: state.postcode }
+		};
+	}
+
+	function actions() {
 		previewButton = el( 'button', {
 			type: 'button',
 			className: 'button',
 			text: __( 'Preview what the customer sees', 'checkout-test-lab-for-woocommerce' ),
-			disabled: true,
-			'aria-describedby': 'ctlab-preview-note'
+			disabled: ! state.items.length,
+			onClick: runPreview
 		} );
 
 		startButton = el( 'button', {
@@ -739,48 +798,235 @@
 			text: __( 'Start test checkout', 'checkout-test-lab-for-woocommerce' ),
 			disabled: ! state.items.length,
 			onClick: function () {
-				if ( state.busy ) {
-					return;
-				}
-				if ( ! state.items.length ) {
-					announce( __( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) );
-					return;
-				}
-				state.busy = true;
-				startButton.disabled = true;
-				clear( message );
-				announce( __( 'Starting the test…', 'checkout-test-lab-for-woocommerce' ) );
-				apiFetch( {
-					path: '/ctlab/v1/session',
-					method: 'POST',
-					data: {
-						items: state.items.map( function ( item ) {
-							return { product_id: item.product_id, variation_id: item.variation_id, qty: item.qty };
-						} ),
-						coupon: state.coupon,
-						customer: { country: state.country, state: state.state, postcode: state.postcode },
-						result: state.result,
-						keep_stock: state.keepStock,
-						send_emails: state.sendEmails
-					}
-				} ).then( function ( response ) {
-					announce( __( 'Opening the checkout…', 'checkout-test-lab-for-woocommerce' ) );
-					window.location.assign( response.start_url );
-				} ).catch( function ( error ) {
-					state.busy = false;
-					startButton.disabled = false;
-					message.appendChild( noticeBox( 'error', errorMessage( error ) ) );
-					announce( errorMessage( error ) );
-				} );
+				startTest( currentChoices(), startButton, startMessage );
 			}
 		} );
 
 		return el( 'div', { className: 'ctlab-actions' }, [
 			el( 'div', { className: 'ctlab-actions__buttons' }, [ previewButton, startButton ] ),
-			el( 'p', { className: 'description', id: 'ctlab-preview-note', text: __( 'Preview comes in the next build.', 'checkout-test-lab-for-woocommerce' ) } ),
 			el( 'p', { className: 'description', text: __( 'Starting a test replaces your own cart. A test lasts for one order or 30 minutes.', 'checkout-test-lab-for-woocommerce' ) } ),
-			message
+			startMessage,
+			previewHolder
 		] );
+	}
+
+	/* ----- Preview ----- */
+
+	var PREVIEW_STATUS = {
+		shown: { icon: '✓', label: __( 'OK', 'checkout-test-lab-for-woocommerce' ), css: 'pass' },
+		hidden: { icon: '✕', label: __( 'NO', 'checkout-test-lab-for-woocommerce' ), css: 'fail' }
+	};
+
+	function runPreview() {
+		var choices = currentChoices();
+		var request = {
+			items: choices.items,
+			coupon: choices.coupon,
+			address: { country: state.country, state: state.state, postcode: state.postcode, city: '' }
+		};
+		if ( ! request.items.length ) {
+			announce( __( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) );
+			return;
+		}
+		previewButton.disabled = true;
+		replaceContent( previewHolder, [ el( 'p', { className: 'ctlab-checking', text: __( 'Working out what your customer would see…', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+		announce( __( 'Working out what your customer would see…', 'checkout-test-lab-for-woocommerce' ) );
+		apiFetch( { path: '/ctlab/v1/preview', method: 'POST', data: request } ).then( function ( response ) {
+			previewButton.disabled = false;
+			drawPreview( response, choices );
+			var shown = response.shipping.methods.filter( function ( method ) {
+				return 'shown' === method.status;
+			} ).length;
+			/* translators: 1: number of shipping methods shown, 2: total. */
+			announce( sprintf( _n( 'Preview ready. %1$d shipping method shows. Total %2$s.', 'Preview ready. %1$d shipping methods show. Total %2$s.', shown, 'checkout-test-lab-for-woocommerce' ), shown, response.summary.total_amount ) );
+		} ).catch( function ( error ) {
+			previewButton.disabled = false;
+			replaceContent( previewHolder, [ noticeBox( 'error', errorMessage( error ) ) ] );
+			announce( errorMessage( error ) );
+		} );
+	}
+
+	function previewRow( method, words ) {
+		var info = PREVIEW_STATUS[ method.status ] || PREVIEW_STATUS.hidden;
+		var detail = 'shown' === method.status ? ( method.rate_text || words.shown ) : ( method.reason || words.hidden );
+		var children = [
+			el( 'span', { className: 'ctlab-badge ctlab-badge--' + info.css }, [
+				el( 'span', { 'aria-hidden': 'true', text: info.icon + ' ' } ),
+				info.label
+			] ),
+			el( 'strong', { className: 'ctlab-row__title', text: method.title } ),
+			el( 'span', { className: 'ctlab-row__detail', text: detail } )
+		];
+		if ( 'shown' === method.status && method.reason ) {
+			// A shown method with a warning, such as Bank transfer without account details.
+			children.push( el( 'span', { className: 'ctlab-row__warning', text: method.reason } ) );
+		}
+		if ( method.fix_url ) {
+			children.push( el( 'a', {
+				className: 'button button-small ctlab-row__fix',
+				href: method.fix_url,
+				/* translators: %s: shipping or payment method name. */
+				'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), method.title ),
+				text: method.fix_label || __( 'Fix', 'checkout-test-lab-for-woocommerce' )
+			} ) );
+		}
+		return el( 'li', { className: 'ctlab-row ctlab-row--' + method.status }, children );
+	}
+
+	function zoneLine( zone ) {
+		if ( ! zone ) {
+			return null;
+		}
+		var text = zone.position
+			/* translators: 1: shipping zone name, 2: its position in the zone list. */
+			? sprintf( __( 'Shipping zone: "%1$s" (number %2$d in your zone list)', 'checkout-test-lab-for-woocommerce' ), zone.name, zone.position )
+			/* translators: %s: shipping zone name. */
+			: sprintf( __( 'Shipping zone: "%s"', 'checkout-test-lab-for-woocommerce' ), zone.name );
+		return el( 'p', { className: 'description', text: text } );
+	}
+
+	function drawPreview( response, choices ) {
+		var summary = response.summary;
+		var shipping = response.shipping;
+		var place = summary.state_text ? summary.country_text + ', ' + summary.state_text : summary.country_text;
+		var runMessage = el( 'div', { className: 'ctlab-start-message' } );
+		var copyArea = el( 'div', { className: 'ctlab-copy-area' } );
+		var children = [
+			el( 'h2', { text: __( 'What your customer would see', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'p', { className: 'ctlab-preview__summary', text: place + ' | ' + summary.items_text + ' | ' + summary.total_amount } )
+		];
+
+		if ( response.notes.length ) {
+			children.push( el( 'div', { className: 'notice notice-info inline' }, response.notes.map( function ( note ) {
+				return el( 'p', { text: note } );
+			} ) ) );
+		}
+
+		// Shipping.
+		children.push( el( 'h3', { text: __( 'Shipping', 'checkout-test-lab-for-woocommerce' ) } ) );
+		children.push( zoneLine( shipping.zone ) );
+		if ( shipping.reason ) {
+			children.push( el( 'ul', { className: 'ctlab-rows' }, [ previewRow( {
+				title: 'no_shipping_needed' === shipping.reason_code ? __( 'No shipping needed', 'checkout-test-lab-for-woocommerce' ) : __( 'No shipping method', 'checkout-test-lab-for-woocommerce' ),
+				status: 'no_shipping_needed' === shipping.reason_code ? 'shown' : 'hidden',
+				reason: shipping.reason,
+				rate_text: shipping.reason,
+				fix_url: shipping.fix_url,
+				fix_label: shipping.fix_label
+			}, {} ) ] ) );
+		}
+		if ( shipping.methods.length ) {
+			children.push( el( 'ul', { className: 'ctlab-rows' }, shipping.methods.map( function ( method ) {
+				return previewRow( method, { shown: '', hidden: '' } );
+			} ) ) );
+		}
+		response.attribution.forEach( function ( item ) {
+			/* translators: %s: plugin or theme folder names. */
+			children.push( el( 'p', { className: 'description', text: sprintf( __( 'Code from these plugins or themes can change shipping methods: %s.', 'checkout-test-lab-for-woocommerce' ), item.sources.join( ', ' ) ) } ) );
+		} );
+		if ( summary.taxes_on ) {
+			children.push( el( 'p', { className: 'description', text: __( 'Shipping prices are shown before tax.', 'checkout-test-lab-for-woocommerce' ) } ) );
+		}
+
+		// Payment (limited mode).
+		children.push( el( 'h3', { text: __( 'Payment', 'checkout-test-lab-for-woocommerce' ) } ) );
+		children.push( el( 'div', { className: 'notice notice-warning inline' }, [ el( 'p', { text: __( 'Preview cannot test payment methods, so it lists the ones that are switched on.', 'checkout-test-lab-for-woocommerce' ) } ) ] ) );
+		children.push( el( 'ul', { className: 'ctlab-rows' }, response.payment.methods.map( function ( method ) {
+			return previewRow( method, { shown: __( 'Switched on', 'checkout-test-lab-for-woocommerce' ), hidden: '' } );
+		} ) ) );
+
+		// Totals.
+		children.push( el( 'p', { className: 'ctlab-preview__total', text: sprintf(
+			/* translators: 1: items amount, 2: shipping amount, 3: tax amount, 4: total. */
+			__( 'Total: items %1$s + shipping %2$s + tax %3$s = %4$s', 'checkout-test-lab-for-woocommerce' ),
+			summary.items_amount, summary.shipping_amount, summary.tax_amount, summary.total_amount
+		) } ) );
+		if ( summary.taxes_on ) {
+			children.push( el( 'p', { className: 'description', text: __( 'Tax on shipping, if any, is added at checkout.', 'checkout-test-lab-for-woocommerce' ) } ) );
+		}
+
+		var copyButton = el( 'button', {
+			type: 'button',
+			className: 'button',
+			text: __( 'Copy report', 'checkout-test-lab-for-woocommerce' ),
+			onClick: function () {
+				copyReport( buildReport( response ), copyArea );
+			}
+		} );
+		var runButton = el( 'button', {
+			type: 'button',
+			className: 'button',
+			text: __( 'Run this exact cart as a test order', 'checkout-test-lab-for-woocommerce' ),
+			onClick: function () {
+				startTest( choices, runButton, runMessage );
+			}
+		} );
+		children.push( el( 'div', { className: 'ctlab-actions__buttons' }, [ copyButton, runButton ] ) );
+		children.push( copyArea );
+		children.push( runMessage );
+
+		replaceContent( previewHolder, [ el( 'section', { className: 'ctlab-preview', 'aria-label': __( 'Preview', 'checkout-test-lab-for-woocommerce' ) }, children ) ] );
+	}
+
+	/**
+	 * Plain-text report with no personal data: versions, setup, country and state, methods.
+	 *
+	 * @param {Object} response Preview response.
+	 * @return {string} Report.
+	 */
+	function buildReport( response ) {
+		var env = data.env || {};
+		var summary = response.summary;
+		var lines = [
+			'Checkout Test Lab report',
+			'Plugin ' + env.plugin + ' | WordPress ' + env.wp + ' | WooCommerce ' + env.wc + ' | PHP ' + env.php,
+			'Checkout: ' + data.checkoutType + ' | Order storage: ' + env.storage + ' | Theme: ' + env.theme,
+			'Scenario: ' + summary.country_text + ( summary.state_text ? ', ' + summary.state_text : '' ),
+			'',
+			'Shipping' + ( response.shipping.zone ? ' (zone "' + response.shipping.zone.name + '")' : '' ) + ':'
+		];
+		if ( response.shipping.reason ) {
+			lines.push( '- ' + response.shipping.reason_code + ': ' + response.shipping.reason );
+		}
+		response.shipping.methods.forEach( function ( method ) {
+			lines.push( '- ' + ( 'shown' === method.status ? 'OK ' : 'NO ' ) + method.title + ': ' + ( 'shown' === method.status ? method.rate_text : method.reason_code + ' - ' + method.reason ) );
+		} );
+		response.attribution.forEach( function ( item ) {
+			lines.push( '- code that can change shipping: ' + item.sources.join( ', ' ) );
+		} );
+		lines.push( '', 'Payment (not simulated; switched on or not):' );
+		response.payment.methods.forEach( function ( method ) {
+			lines.push( '- ' + ( 'shown' === method.status ? 'ON ' : 'NO ' ) + method.title + ( method.reason_code ? ': ' + method.reason_code + ' - ' + method.reason : '' ) );
+		} );
+		if ( response.notes.length ) {
+			lines.push( '', 'Notes:' );
+			response.notes.forEach( function ( note ) {
+				lines.push( '- ' + note );
+			} );
+		}
+		return lines.join( '\n' );
+	}
+
+	function copyReport( text, area ) {
+		function showText() {
+			var box = el( 'textarea', { className: 'large-text code', rows: 10, readonly: true, 'aria-label': __( 'Report text', 'checkout-test-lab-for-woocommerce' ) } );
+			box.value = text;
+			replaceContent( area, [ el( 'p', { text: __( 'Your browser blocked copying. Select this text and copy it.', 'checkout-test-lab-for-woocommerce' ) } ), box ] );
+			box.focus();
+			box.select();
+		}
+		try {
+			if ( window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText ) {
+				window.navigator.clipboard.writeText( text ).then( function () {
+					replaceContent( area, [ el( 'p', { className: 'ctlab-copied', text: __( 'Report copied. It has no names, emails, addresses or postcodes.', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+					announce( __( 'Report copied.', 'checkout-test-lab-for-woocommerce' ) );
+				} ).catch( showText );
+				return;
+			}
+		} catch ( e ) {
+			// Fall through to showing the text.
+		}
+		showText();
 	}
 
 	function runPanel() {

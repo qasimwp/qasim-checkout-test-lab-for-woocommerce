@@ -379,6 +379,90 @@
 	margin-block-start: 24px;
 }
 
+/* Preview: clean rows with a status word, the method, the price or reason, and a Fix button. */
+
+.ctlab .ctlab-preview {
+	margin-block-start: 16px;
+	padding-block: 12px;
+	padding-inline: 16px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.ctlab .ctlab-preview h2 {
+	margin-block-start: 0;
+}
+
+.ctlab .ctlab-preview h3 {
+	margin-block: 16px 4px;
+}
+
+.ctlab .ctlab-preview__summary {
+	font-weight: 600;
+}
+
+.ctlab .ctlab-preview__total {
+	margin-block-start: 16px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.ctlab .ctlab-rows {
+	margin: 0;
+}
+
+.ctlab .ctlab-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 0;
+	padding-block: 8px;
+	padding-inline: 10px;
+	border: 1px solid #dcdcde;
+	border-block-start-width: 0;
+	background: #fff;
+}
+
+.ctlab .ctlab-row:first-child {
+	border-block-start-width: 1px;
+	border-start-start-radius: 4px;
+	border-start-end-radius: 4px;
+}
+
+.ctlab .ctlab-row:last-child {
+	border-end-start-radius: 4px;
+	border-end-end-radius: 4px;
+}
+
+.ctlab .ctlab-row--hidden {
+	background: #fbfbfc;
+}
+
+.ctlab .ctlab-row__title {
+	min-inline-size: 9em;
+}
+
+.ctlab .ctlab-row__detail {
+	flex: 1 1 14em;
+	color: #3c434a;
+	font-variant-numeric: tabular-nums;
+}
+
+.ctlab .ctlab-row__warning {
+	flex-basis: 100%;
+	color: #8a6300;
+}
+
+.ctlab .ctlab-row__fix {
+	margin-inline-start: auto;
+}
+
+.ctlab .ctlab-copy-area textarea {
+	margin-block-start: 6px;
+}
+
 /* Checkout check: every status has an icon and a word; colour is only a hint. */
 
 .ctlab .ctlab-badge {

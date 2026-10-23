@@ -198,6 +198,35 @@ class CTLab_Rest {
 
 		register_rest_route(
 			self::NS,
+			'/preview',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'preview' ),
+				'permission_callback' => array( __CLASS__, 'permission' ),
+				'args'                => array(
+					// Not marked required, for the same reason as /session.
+					'items'   => array(
+						'type'              => 'array',
+						'validate_callback' => array( __CLASS__, 'validate_items' ),
+						'sanitize_callback' => array( __CLASS__, 'sanitize_items' ),
+					),
+					'coupon'  => array(
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => array( __CLASS__, 'sanitize_coupon' ),
+						'validate_callback' => array( __CLASS__, 'validate_short_string' ),
+					),
+					'address' => array(
+						'type'              => 'object',
+						'validate_callback' => array( __CLASS__, 'validate_customer' ),
+						'sanitize_callback' => array( __CLASS__, 'sanitize_customer' ),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			self::NS,
 			'/check',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -453,6 +482,50 @@ class CTLab_Rest {
 	 */
 	public static function cleanup() {
 		return rest_ensure_response( CTLab_Cleanup::delete_batch( 25 ) );
+	}
+
+	/**
+	 * POST /preview: what a customer would see for these items and this address. Places no order
+	 * and never reads or changes the cart, customer or WooCommerce session.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function preview( WP_REST_Request $request ) {
+		$items   = $request->get_param( 'items' );
+		$address = (array) $request->get_param( 'address' );
+		if ( empty( $items ) || empty( $address['country'] ) ) {
+			return new WP_Error(
+				'ctlab_missing_choices',
+				__( 'Choose at least one product and a country, then try again.', 'checkout-test-lab-for-woocommerce' ),
+				array( 'status' => 400 )
+			);
+		}
+		foreach ( $items as $item ) {
+			$product = wc_get_product( $item['variation_id'] ? $item['variation_id'] : $item['product_id'] );
+			if ( ! self::is_testable_product( $product ) || ( $item['variation_id'] && $product->get_parent_id() !== $item['product_id'] ) ) {
+				return new WP_Error(
+					'ctlab_bad_product',
+					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'checkout-test-lab-for-woocommerce' ),
+					array( 'status' => 400 )
+				);
+			}
+		}
+
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-fix-links.php';
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-filter-attributor.php';
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-shipping-explainer.php';
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-payment-explainer.php';
+		require_once CTLAB_DIR . 'includes/diagnose/class-ctlab-preview.php';
+
+		$address = array(
+			'country'  => (string) $address['country'],
+			'state'    => isset( $address['state'] ) ? (string) $address['state'] : '',
+			'postcode' => isset( $address['postcode'] ) ? (string) $address['postcode'] : '',
+			'city'     => isset( $address['city'] ) ? (string) $address['city'] : '',
+		);
+
+		return rest_ensure_response( CTLab_Preview::run( $items, (string) $request->get_param( 'coupon' ), $address ) );
 	}
 
 	/**

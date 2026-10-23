@@ -200,6 +200,15 @@ class CTLab_Admin {
 			),
 			'firstRun'      => ! CTLab_Settings::is_dismissed( 'first_run' ),
 			'lastCheck'     => self::last_check(),
+			// Facts for "Copy report". No names, emails, addresses or paths.
+			'env'           => array(
+				'plugin'  => CTLAB_VERSION,
+				'wp'      => get_bloginfo( 'version' ),
+				'wc'      => WC()->version,
+				'php'     => PHP_VERSION,
+				'theme'   => wp_get_theme()->get( 'Name' ),
+				'storage' => class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ? 'HPOS' : 'legacy',
+			),
 			'now'           => time(),
 			'notice'        => $notice,
 			'newProductUrl' => admin_url( 'post-new.php?post_type=product' ),
