@@ -23,13 +23,13 @@ class CTLab_Results {
 				'slug'  => 'processing',
 				'label' => __( 'Processing', 'checkout-test-lab-for-woocommerce' ),
 				'group' => 'works',
-				'help'  => __( 'Paid, and the order waits to be fulfilled. The most common result.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Paid, and waiting for you to send it. The most common result.', 'checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'completed',
 				'label' => __( 'Completed', 'checkout-test-lab-for-woocommerce' ),
 				'group' => 'works',
-				'help'  => __( 'Paid and fulfilled. Use this to test completed-order emails.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Paid and sent. Use this to test the "order complete" email.', 'checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'on-hold',
@@ -41,7 +41,7 @@ class CTLab_Results {
 				'slug'  => 'pending',
 				'label' => __( 'Pending payment', 'checkout-test-lab-for-woocommerce' ),
 				'group' => 'waits',
-				'help'  => __( 'The order exists but is not paid, like an abandoned redirect.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'The order is saved but not paid, like a customer who left during payment.', 'checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'failed',
@@ -168,7 +168,7 @@ class CTLab_Results {
 					$order->add_order_note(
 						sprintf(
 							/* translators: %s: error message from WooCommerce. */
-							__( 'Checkout Test Lab: the test refund could not be created: %s', 'checkout-test-lab-for-woocommerce' ),
+							__( 'Checkout Test Lab: the test refund failed: %s', 'checkout-test-lab-for-woocommerce' ),
 							$refund->get_error_message()
 						)
 					);

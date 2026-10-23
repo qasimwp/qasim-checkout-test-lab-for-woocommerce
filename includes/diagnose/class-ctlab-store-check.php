@@ -171,7 +171,7 @@ class CTLab_Store_Check {
 				'fail',
 				__( 'No checkout page is set', 'checkout-test-lab-for-woocommerce' ),
 				__( 'WooCommerce does not know which page is the checkout, so customers cannot pay.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Choose your checkout page in WooCommerce > Settings > Advanced > Page setup.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Choose your checkout page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -180,8 +180,8 @@ class CTLab_Store_Check {
 				'checkout_page',
 				'fail',
 				__( 'The checkout page is not published', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Customers cannot open a draft or private checkout page, so they cannot pay.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Publish the checkout page, or choose a published one in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Customers cannot open the checkout page, so they cannot pay.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Publish the checkout page in Pages, or choose another page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -190,7 +190,7 @@ class CTLab_Store_Check {
 				'checkout_page',
 				'pass',
 				__( 'Checkout page: Block checkout', 'checkout-test-lab-for-woocommerce' ),
-				__( 'The checkout page is published and uses the Checkout block.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the Checkout block.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -206,7 +206,7 @@ class CTLab_Store_Check {
 				'checkout_page',
 				'pass',
 				__( 'Checkout page: Classic checkout', 'checkout-test-lab-for-woocommerce' ),
-				__( 'The checkout page is published and uses the classic checkout shortcode.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the classic checkout.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -215,7 +215,7 @@ class CTLab_Store_Check {
 			'checkout_page',
 			'fail',
 			__( 'The checkout page has no checkout form', 'checkout-test-lab-for-woocommerce' ),
-			__( 'The page set as checkout contains neither the Checkout block nor the [woocommerce_checkout] shortcode, so customers see no way to pay.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Your checkout page has no checkout form, so customers see no way to pay.', 'checkout-test-lab-for-woocommerce' ),
 			__( 'Add the Checkout block to that page, or choose the right page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
@@ -236,8 +236,8 @@ class CTLab_Store_Check {
 				'cart_page',
 				'fail',
 				$page ? __( 'The cart page is not published', 'checkout-test-lab-for-woocommerce' ) : __( 'No cart page is set', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Customers who open their cart get an error page and may not reach the checkout.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Choose a published cart page in WooCommerce > Settings > Advanced > Page setup.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Customers who open their cart see an error and may not reach the checkout.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Choose a published cart page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -294,9 +294,9 @@ class CTLab_Store_Check {
 			return self::result(
 				'gateway_test_mode',
 				'info',
-				__( 'Payment test mode not checked on this site', 'checkout-test-lab-for-woocommerce' ),
-				__( 'This is a local or non-production site, where test mode is normal.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'On your live store, run this check again to see if a payment method was left in test mode.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Payment test mode: skipped on this local site', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Payment plugins such as Stripe or PayPal have a test mode that uses fake cards. On a local or test site that is normal, so we did not check it.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'On your live store, press Recheck. If a payment method is still in test mode, real customers cannot pay, and we will warn you.', 'checkout-test-lab-for-woocommerce' ),
 				array( '', '' )
 			);
 		}
@@ -320,7 +320,7 @@ class CTLab_Store_Check {
 				'gateway_test_mode',
 				'pass',
 				__( 'No payment method seems to be in test mode', 'checkout-test-lab-for-woocommerce' ),
-				__( 'None of the switched-on payment methods has a test or sandbox setting turned on.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'None of your payment methods has a test setting switched on.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -334,9 +334,9 @@ class CTLab_Store_Check {
 			'gateway_test_mode',
 			'warn',
 			/* translators: %s: payment method names. */
-			sprintf( __( '%s may be in test mode', 'checkout-test-lab-for-woocommerce' ), $names ),
-			__( 'A test or sandbox setting is turned on, so real customers may not be charged, or may see an error when they pay.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Open the payment method settings and turn test mode off if this is your live store.', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'A payment method may be in test mode: %s', 'checkout-test-lab-for-woocommerce' ), $names ),
+			__( 'Customers may not be able to pay with real cards.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Open the payment method\'s settings and switch off test mode (sometimes called sandbox).', 'checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -354,7 +354,7 @@ class CTLab_Store_Check {
 				'shipping_coverage',
 				'pass',
 				__( 'Shipping is switched off', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Shipping zones are not needed because shipping is off.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'You do not ship anything, so no shipping zones are needed.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -364,7 +364,7 @@ class CTLab_Store_Check {
 				'shipping_coverage',
 				'pass',
 				__( 'No product needs shipping', 'checkout-test-lab-for-woocommerce' ),
-				__( 'All published products are virtual, so no shipping zone is needed.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'All your products are downloads or services, so no shipping zone is needed.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -376,7 +376,7 @@ class CTLab_Store_Check {
 				'shipping_coverage',
 				'pass',
 				__( 'Every country you sell to has shipping', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Countries outside your zones use the methods in "Locations not covered by your other zones".', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Countries without their own zone use your "Locations not covered by your other zones" shipping.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -428,7 +428,7 @@ class CTLab_Store_Check {
 			sprintf( _n( '%d country you sell to has no shipping', '%d countries you sell to have no shipping', $total, 'checkout-test-lab-for-woocommerce' ), $total ),
 			/* translators: %s: list of country names. */
 			sprintf( __( 'Customers in %s get no shipping method, so they cannot order products that need shipping.', 'checkout-test-lab-for-woocommerce' ), $list ),
-			__( 'Add these countries to a shipping zone, add a method to "Locations not covered by your other zones", or stop selling to them in Settings > General.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Add these countries to a shipping zone, or add a shipping method to "Locations not covered by your other zones".', 'checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -457,8 +457,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'zone_methods',
 				'pass',
-				__( 'Every shipping zone has a method', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Each zone with locations has at least one switched-on shipping method.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Every shipping zone has a shipping method', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Each zone has at least one shipping method switched on.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				array( __( 'Open shipping zones', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'shipping_zones' ) )
 			);
@@ -469,9 +469,9 @@ class CTLab_Store_Check {
 			'zone_methods',
 			'warn',
 			/* translators: %s: shipping zone names. */
-			sprintf( __( 'Shipping zone with no method: %s', 'checkout-test-lab-for-woocommerce' ), $names ),
-			__( 'Customers whose address falls in this zone see no shipping method, so they cannot order products that need shipping.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Add or switch on a shipping method in this zone, or remove the zone.', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'Shipping zone with no shipping method: %s', 'checkout-test-lab-for-woocommerce' ), $names ),
+			__( 'Customers in this zone cannot choose shipping, so they cannot order products that need shipping.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Add or switch on a shipping method in this zone.', 'checkout-test-lab-for-woocommerce' ),
 			array( __( 'Open this zone', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::zone( $empty[0]['id'] ) )
 		);
 	}
@@ -491,8 +491,8 @@ class CTLab_Store_Check {
 				'guest_checkout',
 				'fail',
 				__( 'Only existing customers can check out', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Guest checkout and account creation at checkout are both off, so new customers cannot place an order.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'In WooCommerce > Settings > Accounts & Privacy, allow orders without an account or allow account creation at checkout.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Guest checkout and account creation at checkout are both off, so new customers cannot order.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'In WooCommerce > Settings > Accounts & Privacy, let customers order without an account.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -521,7 +521,7 @@ class CTLab_Store_Check {
 				'store_basics',
 				'fail',
 				__( 'Store country or currency is missing', 'checkout-test-lab-for-woocommerce' ),
-				__( 'WooCommerce needs both to calculate prices, taxes and shipping.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'WooCommerce needs both to work out prices, tax and shipping.', 'checkout-test-lab-for-woocommerce' ),
 				__( 'Set the store country and currency in WooCommerce > Settings > General.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
@@ -531,7 +531,7 @@ class CTLab_Store_Check {
 				'store_basics',
 				'warn',
 				__( 'Store address is empty', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Some payment, tax and shipping services need your store address, and customers may expect it on emails.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Some payment, tax and shipping services need your store address.', 'checkout-test-lab-for-woocommerce' ),
 				__( 'Fill in the store address in WooCommerce > Settings > General.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
@@ -590,8 +590,8 @@ class CTLab_Store_Check {
 			/* translators: %s: country name. */
 			sprintf( __( 'No tax rate for %s', 'checkout-test-lab-for-woocommerce' ), $name ),
 			/* translators: %s: country name. */
-			sprintf( __( 'Taxes are on, but no tax rate matches your store country (%s), so customers there are charged no tax.', 'checkout-test-lab-for-woocommerce' ), $name ),
-			__( 'Add a rate in WooCommerce > Settings > Tax, or switch taxes off if you do not charge tax.', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'Taxes are on, but no tax rate matches your store country (%s), so no tax is charged there.', 'checkout-test-lab-for-woocommerce' ), $name ),
+			__( 'Add a tax rate in WooCommerce > Settings > Tax, or switch taxes off.', 'checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -617,7 +617,7 @@ class CTLab_Store_Check {
 					'pass',
 					__( 'You have products customers can buy', 'checkout-test-lab-for-woocommerce' ),
 					/* translators: %s: product name. */
-					sprintf( __( 'For example "%s" is published, in stock and has a price.', 'checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $product->get_name() ) ),
+					sprintf( __( 'For example "%s" is live, in stock and has a price.', 'checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $product->get_name() ) ),
 					'',
 					array( '', '' )
 				);
@@ -627,7 +627,7 @@ class CTLab_Store_Check {
 			'purchasable_product',
 			'fail',
 			__( 'No product can be bought', 'checkout-test-lab-for-woocommerce' ),
-			__( 'No published product is in stock with a price, so customers have nothing to add to the cart.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'No product is live, in stock and priced, so customers have nothing to buy.', 'checkout-test-lab-for-woocommerce' ),
 			__( 'Publish a product with a price and stock.', 'checkout-test-lab-for-woocommerce' ),
 			array( __( 'Add a product', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'add_product' ) )
 		);
@@ -645,9 +645,9 @@ class CTLab_Store_Check {
 			return self::result(
 				'https',
 				'info',
-				__( 'HTTPS not checked on this local site', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Local sites usually run without HTTPS.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'On your live store, run this check again.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'HTTPS: skipped on this local site', 'checkout-test-lab-for-woocommerce' ),
+				__( 'HTTPS keeps customer details private. Local sites usually do not have it, so we did not check.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'On your live store, press Recheck. Your checkout should start with https://.', 'checkout-test-lab-for-woocommerce' ),
 				array( '', '' )
 			);
 		}
@@ -656,8 +656,8 @@ class CTLab_Store_Check {
 				'https',
 				'warn',
 				__( 'Checkout is not on HTTPS', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Browsers warn customers on pages without HTTPS, and many payment methods refuse to work.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Install an SSL certificate and change the site address to https:// in Settings > General.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Browsers warn customers on pages without HTTPS, and many payment methods will not work.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Ask your web host to switch on HTTPS, then use https:// in Settings > General.', 'checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -683,7 +683,7 @@ class CTLab_Store_Check {
 				'cache_plugin',
 				'pass',
 				__( 'No page cache detected', 'checkout-test-lab-for-woocommerce' ),
-				__( 'No known page-cache plugin is active and WP_CACHE is not set.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No known page-cache plugin is active.', 'checkout-test-lab-for-woocommerce' ),
 				'',
 				array( '', '' )
 			);
@@ -693,7 +693,7 @@ class CTLab_Store_Check {
 			'info',
 			/* translators: %s: cache plugin name or "WP_CACHE". */
 			sprintf( __( 'Page cache detected: %s', 'checkout-test-lab-for-woocommerce' ), $found ),
-			__( 'A cached cart or checkout page can show the wrong cart, old prices or an expired form.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'A cached cart or checkout page can show the wrong cart or old prices.', 'checkout-test-lab-for-woocommerce' ),
 			__( 'Make sure Cart, Checkout and My account pages are excluded from caching.', 'checkout-test-lab-for-woocommerce' ),
 			array( '', '' )
 		);

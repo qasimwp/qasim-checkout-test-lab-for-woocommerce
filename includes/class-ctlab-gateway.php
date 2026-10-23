@@ -19,7 +19,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 	public function __construct() {
 		$this->id                 = 'ctlab_test';
 		$this->method_title       = __( 'Checkout Test Lab', 'checkout-test-lab-for-woocommerce' );
-		$this->method_description = __( 'Managed by Checkout Test Lab. It switches itself on automatically and only the store manager running a test can see it. There is nothing to set up here.', 'checkout-test-lab-for-woocommerce' );
+		$this->method_description = __( 'Checkout Test Lab manages this payment method. Only you can see it, and only during a test.', 'checkout-test-lab-for-woocommerce' );
 		$this->title              = __( 'Test payment (no money moves)', 'checkout-test-lab-for-woocommerce' );
 		$this->description        = __( 'No real payment is taken. The result you chose will be applied.', 'checkout-test-lab-for-woocommerce' );
 		$this->has_fields         = false;
@@ -108,7 +108,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 			|| null === $session
 			|| (int) $order->get_customer_id() !== get_current_user_id()
 		) {
-			wc_add_notice( __( 'The test payment method is only available during a test started from WooCommerce > Test Lab.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This test payment only works during a test. Start one in WooCommerce > Test Lab.', 'checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 
@@ -121,7 +121,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 
 		if ( ! $paid ) {
 			// Failed result: the session stays live so the tester can try again or end the test.
-			wc_add_notice( __( 'Test payment failed: this is the "Fails" result you chose in Checkout Test Lab. No real payment was attempted.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This test payment was refused because you chose the "Fails" result. No real money was involved.', 'checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 

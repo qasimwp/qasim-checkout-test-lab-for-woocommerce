@@ -330,7 +330,7 @@ class CTLab_Orders {
 			$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'checkout-test-lab-for-woocommerce' ) );
 		}
 		self::flag( $order, $session );
-		$order->add_order_note( __( 'Checkout Test Lab: no payment step happened because the order total is zero.', 'checkout-test-lab-for-woocommerce' ) );
+		$order->add_order_note( __( 'Checkout Test Lab: the order total was zero, so there was no payment step.', 'checkout-test-lab-for-woocommerce' ) );
 		CTLab_Session::set_order_id( $order->get_id() );
 		CTLab_Session::end( 'order' );
 		CTLab_Settings::update( array( 'success_count' => CTLab_Settings::get()['success_count'] + 1 ) );

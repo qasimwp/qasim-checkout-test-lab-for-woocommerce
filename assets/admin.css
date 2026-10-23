@@ -72,34 +72,196 @@
 	font-weight: 600;
 }
 
-.ctlab .ctlab-search-results {
-	margin-block: 0 8px;
-	margin-inline-start: 0;
+/* Product search: field plus a dropdown panel of result rows. */
+
+.ctlab .ctlab-search {
+	position: relative;
+	max-inline-size: 560px;
+	margin-block-end: 12px;
 }
 
-.ctlab .ctlab-search-results li {
+.ctlab .ctlab-search__label {
+	display: block;
 	margin-block-end: 4px;
+	font-weight: 600;
 }
+
+.ctlab .ctlab-search__input {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 36px;
+}
+
+.ctlab .ctlab-search__panel {
+	position: absolute;
+	z-index: 10;
+	inset-inline: 0;
+	margin-block-start: 2px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.ctlab .ctlab-search__panel[hidden] {
+	display: none;
+}
+
+.ctlab .ctlab-search__status:empty {
+	display: none;
+}
+
+.ctlab .ctlab-search__status {
+	margin: 0;
+	padding-block: 10px;
+	padding-inline: 12px;
+	color: #50575e;
+}
+
+.ctlab .ctlab-search__list {
+	margin: 0;
+	max-block-size: 320px;
+	overflow-y: auto;
+}
+
+.ctlab .ctlab-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0;
+	padding-block: 8px;
+	padding-inline: 12px;
+	border-block-end: 1px solid #f0f0f1;
+	border-inline-start: 3px solid transparent;
+	cursor: pointer;
+}
+
+.ctlab .ctlab-option:last-child {
+	border-block-end: 0;
+}
+
+.ctlab .ctlab-option:hover,
+.ctlab .ctlab-option.is-active {
+	background: #f0f6fc;
+	border-inline-start-color: #2271b1;
+}
+
+.ctlab .ctlab-option.is-disabled {
+	color: #8c8f94;
+	cursor: not-allowed;
+}
+
+.ctlab .ctlab-option.is-disabled:hover,
+.ctlab .ctlab-option.is-disabled.is-active {
+	background: #f6f7f7;
+	border-inline-start-color: #8c8f94;
+}
+
+.ctlab .ctlab-option__text {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.ctlab .ctlab-option__stock {
+	font-size: 12px;
+	color: #50575e;
+}
+
+.ctlab .ctlab-option.is-disabled .ctlab-option__stock {
+	color: #8c8f94;
+}
+
+.ctlab .ctlab-option__price {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Chosen products: one card row each. */
 
 .ctlab .ctlab-items {
 	margin: 0;
 }
 
-.ctlab .ctlab-items li {
+.ctlab .ctlab-items__empty {
+	padding-block: 8px;
+}
+
+.ctlab .ctlab-item {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 10px;
-	padding-block: 6px;
-	border-block-end: 1px solid #f0f0f1;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-block-end: 8px;
+	padding-block: 10px;
+	padding-inline: 12px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
 }
 
-.ctlab .ctlab-items__name {
-	flex: 1 1 14em;
+.ctlab .ctlab-item__main {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
+	flex: 1 1 16em;
+	min-inline-size: 0;
 }
 
-.ctlab .ctlab-items__remove {
+.ctlab .ctlab-item__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	inline-size: 100%;
+	color: #50575e;
+}
+
+.ctlab .ctlab-item__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.ctlab .ctlab-pill,
+.ctlab .ctlab-stock {
+	display: inline-block;
+	padding-block: 0;
+	padding-inline: 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.ctlab .ctlab-pill {
+	background: #f0f6fc;
+	color: #135e96;
+	border: 1px solid #72aee6;
+}
+
+.ctlab .ctlab-stock--in {
+	background: #edfaef;
+	color: #00450c;
+}
+
+.ctlab .ctlab-stock--out {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.ctlab .ctlab-item__remove {
 	color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.ctlab .ctlab-item__remove:hover,
+.ctlab .ctlab-item__remove:focus {
+	color: #8a2424;
+	border-color: #8a2424;
+	background: #fcf0f1;
 }
 
 .ctlab .ctlab-address {
@@ -293,9 +455,31 @@
 	margin-block: 4px;
 }
 
-.ctlab .ctlab-passed summary {
-	margin-block: 12px 8px;
-	cursor: pointer;
+.ctlab .ctlab-passed__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 16px;
+	margin-block: 16px 8px;
+}
+
+.ctlab .ctlab-passed__head h3 {
+	margin: 0;
+}
+
+.ctlab .ctlab-passed .ctlab-checks[hidden] {
+	display: none;
+}
+
+.ctlab .ctlab-check--compact {
+	padding-block: 6px;
+}
+
+.ctlab .ctlab-check--compact p {
+	margin-block: 2px;
+}
+
+.ctlab .ctlab-check__label {
 	font-weight: 600;
 }
 

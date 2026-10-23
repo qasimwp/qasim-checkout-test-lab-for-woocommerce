@@ -14,6 +14,17 @@ defined( 'ABSPATH' ) || exit;
 class CTLab_Front {
 
 	/**
+	 * What has already been printed in this request. The order-confirmation Status block
+	 * runs woocommerce_before_thankyou itself, so several hooks can ask for the same output.
+	 *
+	 * @var array
+	 */
+	private static $printed = array(
+		'card'   => false,
+		'notice' => false,
+	);
+
+	/**
 	 * Register the late hook that decides whether this user is a tester.
 	 *
 	 * @return void
@@ -107,24 +118,23 @@ class CTLab_Front {
 	 * @return void
 	 */
 	public static function classic_checkout_notice() {
-		echo self::checkout_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
+		echo self::notice_once(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
 	}
 
 	/**
-	 * Classic order-received result card.
+	 * Order-received result card. woocommerce_before_thankyou fires on the classic
+	 * thank-you template and inside the block Order Confirmation Status block.
 	 *
 	 * @param int $order_id Order ID.
 	 * @return void
 	 */
 	public static function classic_result_card( $order_id ) {
-		$order = wc_get_order( $order_id );
-		if ( CTLab_Orders::is_flagged( $order ) ) {
-			echo self::result_card_html( $order ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
-		}
+		echo self::card_once( wc_get_order( $order_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built.
 	}
 
 	/**
-	 * Block checkout notice and block order-confirmation result card.
+	 * Block checkout notice, and a fallback card for block confirmations that do not
+	 * run woocommerce_before_thankyou. Both go through the once-per-request guards.
 	 *
 	 * @param string $content Block HTML.
 	 * @param array  $block   Parsed block.
@@ -134,17 +144,56 @@ class CTLab_Front {
 		$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
 
 		if ( 'woocommerce/checkout' === $name && ! is_order_received_page() ) {
-			return self::checkout_notice_html() . $content;
+			return self::notice_once() . $content;
 		}
 
 		if ( 'woocommerce/order-confirmation-status' === $name ) {
-			$order = self::received_test_order();
-			if ( null !== $order ) {
-				return self::result_card_html( $order ) . $content;
-			}
+			return self::card_once( self::received_test_order() ) . $content;
 		}
 
 		return $content;
+	}
+
+	/**
+	 * The checkout notice HTML the first time it is asked for in a request, then ''.
+	 *
+	 * @return string
+	 */
+	private static function notice_once() {
+		if ( self::$printed['notice'] ) {
+			return '';
+		}
+		$html = self::checkout_notice_html();
+		if ( '' !== $html ) {
+			self::$printed['notice'] = true;
+		}
+		return $html;
+	}
+
+	/**
+	 * The result card HTML for a flagged order the first time it is asked for in a request, then ''.
+	 *
+	 * @param WC_Order|false|null $order Order.
+	 * @return string
+	 */
+	private static function card_once( $order ) {
+		if ( self::$printed['card'] || ! CTLab_Orders::is_flagged( $order ) ) {
+			return '';
+		}
+		self::$printed['card'] = true;
+		return self::result_card_html( $order );
+	}
+
+	/**
+	 * Forget what was printed. For the dev regression test only.
+	 *
+	 * @return void
+	 */
+	public static function reset_printed() {
+		self::$printed = array(
+			'card'   => false,
+			'notice' => false,
+		);
 	}
 
 	/**
@@ -202,7 +251,7 @@ class CTLab_Front {
 
 		$stock = $opts['keep_stock']
 			? __( 'Stock: unchanged', 'checkout-test-lab-for-woocommerce' )
-			: __( 'Stock: reduced as normal', 'checkout-test-lab-for-woocommerce' );
+			: __( 'Stock: reduced', 'checkout-test-lab-for-woocommerce' );
 
 		$emails = $opts['send_emails']
 			/* translators: %s: email address the test emails go to. */
@@ -211,16 +260,16 @@ class CTLab_Front {
 
 		$notes = array();
 		if ( 0.0 === (float) $order->get_total() ) {
-			$notes[] = __( 'No payment step happened because the order total is zero.', 'checkout-test-lab-for-woocommerce' );
+			$notes[] = __( 'The order total was zero, so there was no payment step.', 'checkout-test-lab-for-woocommerce' );
 		} elseif ( 'processing' === $opts['result'] && $order->has_status( 'completed' ) ) {
-			$notes[] = __( 'You chose Processing, but WooCommerce completed the order because it only contains virtual downloadable products. This is normal WooCommerce behaviour.', 'checkout-test-lab-for-woocommerce' );
+			$notes[] = __( 'WooCommerce marked this order Completed because it only has downloads. That is normal.', 'checkout-test-lab-for-woocommerce' );
 		}
 
 		$links = array(
 			array( $order->get_edit_order_url(), __( 'View order', 'checkout-test-lab-for-woocommerce' ) ),
 			array( CTLab_Start::lab_url( '', 'run' ), __( 'Run again', 'checkout-test-lab-for-woocommerce' ) ),
 			array( CTLab_Start::delete_order_url( $order->get_id() ), __( 'Delete this test order', 'checkout-test-lab-for-woocommerce' ) ),
-			array( CTLab_Start::lab_url(), __( 'Back to Test Lab', 'checkout-test-lab-for-woocommerce' ) ),
+			array( CTLab_Start::lab_url(), __( 'Go back to Test Lab', 'checkout-test-lab-for-woocommerce' ) ),
 		);
 
 		$html  = '<div class="ctlab-card" role="status">';

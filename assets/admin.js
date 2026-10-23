@@ -17,7 +17,7 @@
 	var __ = i18n.__;
 	var _n = i18n._n;
 	var sprintf = i18n.sprintf;
-	var GENERIC_ERROR = __( 'Something went wrong. Try again. If it keeps happening, turn on WP_DEBUG and check the log.', 'checkout-test-lab-for-woocommerce' );
+	var GENERIC_ERROR = __( 'That did not work. Reload the page and try again.', 'checkout-test-lab-for-woocommerce' );
 	var MAX_ITEMS = 20;
 	var lastRun = data.settings.last_run || {};
 
@@ -99,7 +99,7 @@
 	}
 
 	function checkbox( id, label, checked, onChange ) {
-		return el( 'p', { className: 'ctlab-check' }, [
+		return el( 'p', { className: 'ctlab-checkbox' }, [
 			el( 'input', {
 				type: 'checkbox',
 				id: id,
@@ -121,14 +121,31 @@
 		} );
 	}
 
+	function storageGet( key, fallback ) {
+		try {
+			var value = window.localStorage.getItem( key );
+			return null === value ? fallback : value;
+		} catch ( e ) {
+			return fallback;
+		}
+	}
+
+	function storageSet( key, value ) {
+		try {
+			window.localStorage.setItem( key, value );
+		} catch ( e ) {
+			// Storage can be blocked; the choice is then simply not remembered.
+		}
+	}
+
 	/* ---------- Notices from redirects ---------- */
 
 	var NOTICES = {
-		link_used: [ 'warning', __( 'That start link was already used. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		link_expired: [ 'warning', __( 'That start link has expired. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		link_invalid: [ 'error', __( 'That start link is not valid. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
+		link_used: [ 'warning', __( 'That test link was already used. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
+		link_expired: [ 'warning', __( 'That test link has expired. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
+		link_invalid: [ 'error', __( 'That test link does not work. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
 		link_no_session: [ 'warning', __( 'That test has ended. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		start_failed: [ 'error', __( 'The test could not start because the WooCommerce cart was not available. Reload and try again.', 'checkout-test-lab-for-woocommerce' ) ],
+		start_failed: [ 'error', __( 'The test could not start because the cart did not load. Reload the page and try again.', 'checkout-test-lab-for-woocommerce' ) ],
 		ended: [ 'success', __( 'Test ended.', 'checkout-test-lab-for-woocommerce' ) ],
 		order_deleted: [ 'success', __( 'Test order deleted.', 'checkout-test-lab-for-woocommerce' ) ],
 		not_test_order: [ 'error', __( 'That order is not a test order, so it was not deleted.', 'checkout-test-lab-for-woocommerce' ) ]
@@ -142,6 +159,14 @@
 		info: { icon: 'i', label: __( 'Info', 'checkout-test-lab-for-woocommerce' ) },
 		pass: { icon: '✓', label: __( 'OK', 'checkout-test-lab-for-woocommerce' ) }
 	};
+
+	function badge( status ) {
+		var info = STATUS[ status ] || STATUS.info;
+		return el( 'span', { className: 'ctlab-badge ctlab-badge--' + status }, [
+			el( 'span', { 'aria-hidden': 'true', text: info.icon + ' ' } ),
+			info.label
+		] );
+	}
 
 	/* ---------- Tabs ---------- */
 
@@ -191,7 +216,7 @@
 		var dismiss = el( 'button', {
 			type: 'button',
 			className: 'button-link',
-			text: __( 'Dismiss', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Hide these tips', 'checkout-test-lab-for-woocommerce' ),
 			onClick: function () {
 				data.firstRun = false;
 				panel.parentNode.removeChild( panel );
@@ -213,17 +238,15 @@
 
 	function drawStrip() {
 		if ( ! data.lastCheck ) {
+			strip.className = 'ctlab-strip';
 			replaceContent( strip, [ el( 'a', { href: '#check', text: __( 'Run a quick check', 'checkout-test-lab-for-woocommerce' ) } ) ] );
 			return;
 		}
 		strip.className = 'ctlab-strip ctlab-strip--' + data.lastCheck.status;
 		replaceContent( strip, [
-			el( 'span', { className: 'ctlab-badge ctlab-badge--' + data.lastCheck.status }, [
-				el( 'span', { 'aria-hidden': 'true', text: STATUS[ data.lastCheck.status ].icon + ' ' } ),
-				STATUS[ data.lastCheck.status ].label
-			] ),
+			badge( data.lastCheck.status ),
 			document.createTextNode( ' ' + data.lastCheck.verdict + ' ' ),
-			el( 'a', { href: '#check', text: __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) } )
+			el( 'a', { href: '#check', text: __( 'Open Checkout check', 'checkout-test-lab-for-woocommerce' ) } )
 		] );
 	}
 
@@ -278,6 +301,10 @@
 	var startButton;
 	var previewButton;
 
+	function stockWord( product ) {
+		return product.in_stock ? __( 'In stock', 'checkout-test-lab-for-woocommerce' ) : __( 'Out of stock', 'checkout-test-lab-for-woocommerce' );
+	}
+
 	function addItem( product ) {
 		var existing = state.items.filter( function ( item ) {
 			return item.id === product.id;
@@ -285,7 +312,7 @@
 		if ( existing ) {
 			existing.qty = Math.min( 99, existing.qty + 1 );
 		} else if ( state.items.length >= MAX_ITEMS ) {
-			/* translators: %d: maximum number of cart lines. */
+			/* translators: %d: maximum number of products. */
 			announce( sprintf( __( 'A test can have up to %d products.', 'checkout-test-lab-for-woocommerce' ), MAX_ITEMS ) );
 			return;
 		} else {
@@ -301,48 +328,51 @@
 		if ( ! state.items.length ) {
 			replaceContent( itemsList, [ el( 'li', { className: 'ctlab-items__empty' }, [
 				__( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) + ' ',
-				el( 'a', { href: data.newProductUrl, text: __( 'Products > Add New', 'checkout-test-lab-for-woocommerce' ) } )
+				el( 'a', { href: data.newProductUrl, text: __( 'Add a product', 'checkout-test-lab-for-woocommerce' ) } )
 			] ) ] );
 		} else {
 			replaceContent( itemsList, state.items.map( function ( item, index ) {
 				var qtyId = 'ctlab-qty-' + index;
-				var name = state.autoPicked
-					/* translators: %s: product name. */
-					? sprintf( __( 'Auto-picked: "%s"', 'checkout-test-lab-for-woocommerce' ), item.name )
-					: item.name;
-				var stock = item.in_stock ? __( '(in stock)', 'checkout-test-lab-for-woocommerce' ) : __( '(out of stock)', 'checkout-test-lab-for-woocommerce' );
-				return el( 'li', {}, [
-					el( 'span', { className: 'ctlab-items__name', text: name + ' ' + stock } ),
-					el( 'span', { className: 'ctlab-items__price', text: item.price_text } ),
-					el( 'label', { 'for': qtyId, text: __( 'Quantity', 'checkout-test-lab-for-woocommerce' ) } ),
-					el( 'input', {
-						id: qtyId,
-						type: 'number',
-						min: 1,
-						max: 99,
-						step: 1,
-						value: item.qty,
-						className: 'small-text',
-						onChange: function ( event ) {
-							var qty = parseInt( event.target.value, 10 );
-							item.qty = ( qty >= 1 && qty <= 99 ) ? qty : 1;
-							event.target.value = item.qty;
-						}
-					} ),
-					el( 'button', {
-						type: 'button',
-						className: 'button-link ctlab-items__remove',
-						/* translators: %s: product name. */
-						'aria-label': sprintf( __( 'Remove %s', 'checkout-test-lab-for-woocommerce' ), item.name ),
-						text: __( 'Remove', 'checkout-test-lab-for-woocommerce' ),
-						onClick: function () {
-							state.items.splice( index, 1 );
-							state.autoPicked = false;
-							drawItems();
+				return el( 'li', { className: 'ctlab-item' }, [
+					el( 'div', { className: 'ctlab-item__main' }, [
+						el( 'strong', { className: 'ctlab-item__name', text: item.name } ),
+						state.autoPicked ? el( 'span', { className: 'ctlab-pill', text: __( 'Auto-picked', 'checkout-test-lab-for-woocommerce' ) } ) : null,
+						el( 'span', { className: 'ctlab-item__meta' }, [
+							el( 'span', { className: 'ctlab-item__price', text: item.price_text } ),
+							el( 'span', { className: 'ctlab-stock ctlab-stock--' + ( item.in_stock ? 'in' : 'out' ), text: stockWord( item ) } )
+						] )
+					] ),
+					el( 'div', { className: 'ctlab-item__actions' }, [
+						el( 'label', { 'for': qtyId, text: __( 'Quantity', 'checkout-test-lab-for-woocommerce' ) } ),
+						el( 'input', {
+							id: qtyId,
+							type: 'number',
+							min: 1,
+							max: 99,
+							step: 1,
+							value: item.qty,
+							className: 'small-text',
+							onChange: function ( event ) {
+								var qty = parseInt( event.target.value, 10 );
+								item.qty = ( qty >= 1 && qty <= 99 ) ? qty : 1;
+								event.target.value = item.qty;
+							}
+						} ),
+						el( 'button', {
+							type: 'button',
+							className: 'button ctlab-item__remove',
 							/* translators: %s: product name. */
-							announce( sprintf( __( 'Removed %s.', 'checkout-test-lab-for-woocommerce' ), item.name ) );
-						}
-					} )
+							'aria-label': sprintf( __( 'Remove %s', 'checkout-test-lab-for-woocommerce' ), item.name ),
+							text: __( 'Remove', 'checkout-test-lab-for-woocommerce' ),
+							onClick: function () {
+								state.items.splice( index, 1 );
+								state.autoPicked = false;
+								drawItems();
+								/* translators: %s: product name. */
+								announce( sprintf( __( 'Removed %s.', 'checkout-test-lab-for-woocommerce' ), item.name ) );
+							}
+						} )
+					] )
 				] );
 			} ) );
 		}
@@ -351,60 +381,172 @@
 		}
 	}
 
-	function stepProducts() {
-		var results = el( 'ul', { className: 'ctlab-search-results', id: 'ctlab-search-results' } );
+	/**
+	 * Product search: a combobox with a listbox of results.
+	 * Arrow keys move, Enter picks, Escape closes.
+	 */
+	function productSearch() {
+		var results = [];
+		var active = -1;
 		var timer = null;
 		var searchSeq = 0;
-		var search = el( 'input', {
+
+		var list = el( 'ul', { className: 'ctlab-search__list', id: 'ctlab-search-list', role: 'listbox', 'aria-label': __( 'Products found', 'checkout-test-lab-for-woocommerce' ) } );
+		var status = el( 'p', { className: 'ctlab-search__status' } );
+		var panel = el( 'div', { className: 'ctlab-search__panel', hidden: true }, [ status, list ] );
+
+		var input = el( 'input', {
 			type: 'search',
 			id: 'ctlab-search',
-			className: 'regular-text',
-			placeholder: __( 'Search products…', 'checkout-test-lab-for-woocommerce' ),
+			className: 'ctlab-search__input',
+			placeholder: __( 'Type a product name', 'checkout-test-lab-for-woocommerce' ),
 			maxlength: 50,
-			'aria-controls': 'ctlab-search-results',
-			onInput: function ( event ) {
-				var term = event.target.value.trim();
+			autocomplete: 'off',
+			role: 'combobox',
+			'aria-autocomplete': 'list',
+			'aria-expanded': 'false',
+			'aria-controls': 'ctlab-search-list',
+			onInput: function () {
+				var term = input.value.trim();
 				window.clearTimeout( timer );
 				if ( ! term ) {
-					clear( results );
+					close();
 					return;
 				}
+				open();
+				results = [];
+				active = -1;
+				clear( list );
+				status.textContent = __( 'Searching…', 'checkout-test-lab-for-woocommerce' );
 				timer = window.setTimeout( function () {
 					var seq = ++searchSeq;
 					apiFetch( { path: '/ctlab/v1/products?search=' + encodeURIComponent( term ) } ).then( function ( products ) {
 						if ( seq !== searchSeq ) {
 							return;
 						}
-						if ( ! products.length ) {
-							replaceContent( results, [ el( 'li', { text: __( 'No matching products that can be bought.', 'checkout-test-lab-for-woocommerce' ) } ) ] );
-						} else {
-							replaceContent( results, products.map( function ( product ) {
-								return el( 'li', {}, [ el( 'button', {
-									type: 'button',
-									className: 'button-link',
-									text: product.name + ' (' + product.price_text + ')',
-									onClick: function () {
-										addItem( product );
-									}
-								} ) ] );
-							} ) );
-						}
-						/* translators: %d: number of products found. */
-						announce( sprintf( _n( '%d product found.', '%d products found.', products.length, 'checkout-test-lab-for-woocommerce' ), products.length ) );
+						results = products;
+						drawResults();
+						announce( products.length
+							/* translators: %d: number of products found. */
+							? sprintf( _n( '%d product found.', '%d products found.', products.length, 'checkout-test-lab-for-woocommerce' ), products.length )
+							: __( 'No products found.', 'checkout-test-lab-for-woocommerce' ) );
 					} ).catch( function ( error ) {
-						replaceContent( results, [ el( 'li', { text: errorMessage( error ) } ) ] );
+						status.textContent = errorMessage( error );
+						announce( errorMessage( error ) );
 					} );
 				}, 300 );
+			},
+			onKeydown: function ( event ) {
+				if ( 'ArrowDown' === event.key || 'ArrowUp' === event.key ) {
+					if ( ! results.length ) {
+						return;
+					}
+					event.preventDefault();
+					open();
+					move( 'ArrowDown' === event.key ? 1 : -1 );
+				} else if ( 'Enter' === event.key ) {
+					if ( active >= 0 ) {
+						event.preventDefault();
+						pick( active );
+					}
+				} else if ( 'Escape' === event.key ) {
+					if ( ! panel.hidden ) {
+						event.preventDefault();
+						close();
+					}
+				}
+			},
+			onBlur: function () {
+				// Let a click on a result finish first.
+				window.setTimeout( close, 150 );
 			}
 		} );
 
+		function open() {
+			panel.hidden = false;
+			input.setAttribute( 'aria-expanded', 'true' );
+		}
+
+		function close() {
+			panel.hidden = true;
+			input.setAttribute( 'aria-expanded', 'false' );
+			input.removeAttribute( 'aria-activedescendant' );
+			active = -1;
+		}
+
+		function move( delta ) {
+			active = ( active + delta + results.length ) % results.length;
+			Array.prototype.forEach.call( list.children, function ( option, index ) {
+				option.className = 'ctlab-option' + ( results[ index ].available ? '' : ' is-disabled' ) + ( index === active ? ' is-active' : '' );
+				option.setAttribute( 'aria-selected', index === active ? 'true' : 'false' );
+			} );
+			input.setAttribute( 'aria-activedescendant', 'ctlab-option-' + active );
+			var product = results[ active ];
+			if ( ! product.available ) {
+				/* translators: 1: product name, 2: reason it cannot be picked. */
+				announce( sprintf( __( '%1$s: %2$s', 'checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
+			}
+		}
+
+		function pick( index ) {
+			var product = results[ index ];
+			if ( ! product || ! product.available ) {
+				if ( product ) {
+					/* translators: 1: product name, 2: reason it cannot be picked. */
+					announce( sprintf( __( '%1$s cannot be picked: %2$s', 'checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
+				}
+				return;
+			}
+			addItem( product );
+			input.value = '';
+			results = [];
+			clear( list );
+			close();
+			input.focus();
+		}
+
+		function drawResults() {
+			if ( ! results.length ) {
+				status.textContent = __( 'No products found. Try a different word.', 'checkout-test-lab-for-woocommerce' );
+				clear( list );
+				return;
+			}
+			status.textContent = '';
+			replaceContent( list, results.map( function ( product, index ) {
+				return el( 'li', {
+					id: 'ctlab-option-' + index,
+					className: 'ctlab-option' + ( product.available ? '' : ' is-disabled' ),
+					role: 'option',
+					'aria-selected': 'false',
+					'aria-disabled': product.available ? 'false' : 'true',
+					onMousedown: function ( event ) {
+						event.preventDefault();
+						pick( index );
+					}
+				}, [
+					el( 'span', { className: 'ctlab-option__text' }, [
+						el( 'strong', { className: 'ctlab-option__name', text: product.name } ),
+						el( 'span', { className: 'ctlab-option__stock', text: product.available ? stockWord( product ) : product.reason } )
+					] ),
+					el( 'span', { className: 'ctlab-option__price', text: product.price_text } )
+				] );
+			} ) );
+		}
+
+		return el( 'div', { className: 'ctlab-search' }, [
+			el( 'label', { className: 'ctlab-search__label', 'for': 'ctlab-search', text: __( 'Find a product', 'checkout-test-lab-for-woocommerce' ) } ),
+			input,
+			panel
+		] );
+	}
+
+	function stepProducts() {
 		var coupon = el( 'input', {
 			type: 'text',
 			id: 'ctlab-coupon',
 			className: 'regular-text',
 			maxlength: 50,
 			value: state.coupon,
-			placeholder: __( 'optional', 'checkout-test-lab-for-woocommerce' ),
 			onInput: function ( event ) {
 				state.coupon = event.target.value.trim();
 			}
@@ -413,10 +555,9 @@
 		drawItems();
 
 		return step( 1, __( 'What should the customer buy?', 'checkout-test-lab-for-woocommerce' ), [
-			field( 'ctlab-search', __( 'Search products', 'checkout-test-lab-for-woocommerce' ), search ),
-			results,
+			productSearch(),
 			itemsList,
-			field( 'ctlab-coupon', __( 'Coupon', 'checkout-test-lab-for-woocommerce' ), coupon )
+			field( 'ctlab-coupon', __( 'Coupon (optional)', 'checkout-test-lab-for-woocommerce' ), coupon )
 		] );
 	}
 
@@ -659,6 +800,7 @@
 	var checkBody = el( 'div', { className: 'ctlab-check-body' } );
 	var checkLoaded = false;
 	var recheckButton;
+	var PASSED_KEY = 'ctlab.passedOpen';
 
 	function runCheck() {
 		checkLoaded = true;
@@ -679,28 +821,59 @@
 	}
 
 	function checkItem( check ) {
-		var info = STATUS[ check.status ] || STATUS.info;
 		var parts = [
-			el( 'p', { className: 'ctlab-check__head' }, [
-				el( 'span', { className: 'ctlab-badge ctlab-badge--' + check.status }, [
-					el( 'span', { 'aria-hidden': 'true', text: info.icon + ' ' } ),
-					info.label
-				] ),
-				' ',
-				el( 'strong', { text: check.title } )
-			] )
+			el( 'p', { className: 'ctlab-check__head' }, [ badge( check.status ), ' ', el( 'strong', { text: check.title } ) ] )
 		];
+		if ( 'pass' === check.status ) {
+			// Passed checks stay compact: one short line.
+			if ( check.meaning ) {
+				parts.push( el( 'p', { className: 'ctlab-check__text', text: check.meaning } ) );
+			}
+			return el( 'li', { className: 'ctlab-check ctlab-check--pass ctlab-check--compact' }, parts );
+		}
 		if ( check.meaning ) {
-			parts.push( el( 'p', { className: 'ctlab-check__text', text: ( 'pass' === check.status ? '' : __( 'What it means:', 'checkout-test-lab-for-woocommerce' ) + ' ' ) + check.meaning } ) );
+			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What it means:', 'checkout-test-lab-for-woocommerce' ) } ), ' ' + check.meaning ] ) );
 		}
 		if ( check.action ) {
-			parts.push( el( 'p', { className: 'ctlab-check__text', text: __( 'What to do:', 'checkout-test-lab-for-woocommerce' ) + ' ' + check.action } ) );
+			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What to do:', 'checkout-test-lab-for-woocommerce' ) } ), ' ' + check.action ] ) );
 		}
 		if ( check.fix_url ) {
-			/* translators: %s: check title. */
-			parts.push( el( 'p', {}, [ el( 'a', { className: 'button', href: check.fix_url, 'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), check.title ), text: __( 'Fix', 'checkout-test-lab-for-woocommerce' ) } ) ] ) );
+			parts.push( el( 'p', {}, [ el( 'a', {
+				className: 'button',
+				href: check.fix_url,
+				/* translators: %s: check title. */
+				'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), check.title ),
+				text: check.fix_label || __( 'Fix', 'checkout-test-lab-for-woocommerce' )
+			} ) ] ) );
 		}
 		return el( 'li', { className: 'ctlab-check ctlab-check--' + check.status }, parts );
+	}
+
+	function passedGroup( passed ) {
+		var open = 'closed' !== storageGet( PASSED_KEY, 'open' );
+		var list = el( 'ul', { className: 'ctlab-checks', id: 'ctlab-passed-list', hidden: ! open }, passed.map( checkItem ) );
+		var toggle = el( 'button', {
+			type: 'button',
+			className: 'button-link ctlab-passed__toggle',
+			'aria-expanded': open ? 'true' : 'false',
+			'aria-controls': 'ctlab-passed-list',
+			text: open ? __( 'Hide passed checks', 'checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'checkout-test-lab-for-woocommerce' ),
+			onClick: function () {
+				open = list.hidden;
+				list.hidden = ! open;
+				toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				toggle.textContent = open ? __( 'Hide passed checks', 'checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'checkout-test-lab-for-woocommerce' );
+				storageSet( PASSED_KEY, open ? 'open' : 'closed' );
+			}
+		} );
+		return el( 'section', { className: 'ctlab-passed' }, [
+			el( 'div', { className: 'ctlab-passed__head' }, [
+				/* translators: %d: number of checks that passed. */
+				el( 'h3', { text: sprintf( __( 'Working well (%d)', 'checkout-test-lab-for-woocommerce' ), passed.length ) } ),
+				toggle
+			] ),
+			list
+		] );
 	}
 
 	function drawCheck( response ) {
@@ -710,14 +883,7 @@
 		} );
 		var problems = byStatus.fail.concat( byStatus.warn, byStatus.info );
 		var children = [
-			el( 'p', { className: 'ctlab-verdict ctlab-verdict--' + response.status }, [
-				el( 'span', { className: 'ctlab-badge ctlab-badge--' + response.status }, [
-					el( 'span', { 'aria-hidden': 'true', text: STATUS[ response.status ].icon + ' ' } ),
-					STATUS[ response.status ].label
-				] ),
-				' ',
-				el( 'strong', { text: response.verdict } )
-			] ),
+			el( 'p', { className: 'ctlab-verdict ctlab-verdict--' + response.status }, [ badge( response.status ), ' ', el( 'strong', { text: response.verdict } ) ] ),
 			/* translators: %s: date and time. */
 			el( 'p', { className: 'description', text: sprintf( __( 'Last checked %s', 'checkout-test-lab-for-woocommerce' ), response.checked_at_text ) } )
 		];
@@ -728,11 +894,7 @@
 			children.push( el( 'ul', { className: 'ctlab-checks' }, problems.map( checkItem ) ) );
 		}
 		if ( byStatus.pass.length ) {
-			children.push( el( 'details', { className: 'ctlab-passed' }, [
-				/* translators: %d: number of checks. */
-				el( 'summary', { text: sprintf( _n( '%d check passed (show or hide)', '%d checks passed (show or hide)', byStatus.pass.length, 'checkout-test-lab-for-woocommerce' ), byStatus.pass.length ) } ),
-				el( 'ul', { className: 'ctlab-checks' }, byStatus.pass.map( checkItem ) )
-			] ) );
+			children.push( passedGroup( byStatus.pass ) );
 		}
 		replaceContent( checkBody, children );
 	}
@@ -811,7 +973,7 @@
 			el( 'button', {
 				type: 'button',
 				className: 'button',
-				text: __( 'Previous', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Previous page', 'checkout-test-lab-for-woocommerce' ),
 				disabled: ordersState.page <= 1,
 				onClick: function () {
 					loadOrders( ordersState.page - 1 );
@@ -822,7 +984,7 @@
 			el( 'button', {
 				type: 'button',
 				className: 'button',
-				text: __( 'Next', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Next page', 'checkout-test-lab-for-woocommerce' ),
 				disabled: ordersState.page >= ordersState.pages,
 				onClick: function () {
 					loadOrders( ordersState.page + 1 );
@@ -847,7 +1009,7 @@
 			var confirmButton = el( 'button', {
 				type: 'button',
 				className: 'button button-primary',
-				text: __( 'Delete', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Delete test orders', 'checkout-test-lab-for-woocommerce' ),
 				onClick: function () {
 					runDelete( area );
 				}
@@ -858,7 +1020,7 @@
 				el( 'p', {}, [
 					confirmButton,
 					' ',
-					el( 'button', { type: 'button', className: 'button', text: __( 'Cancel', 'checkout-test-lab-for-woocommerce' ), onClick: drawButton } )
+					el( 'button', { type: 'button', className: 'button', text: __( 'Keep them', 'checkout-test-lab-for-woocommerce' ), onClick: drawButton } )
 				] )
 			] ) ] );
 			confirmButton.focus();

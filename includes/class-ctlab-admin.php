@@ -88,7 +88,7 @@ class CTLab_Admin {
 			'<div class="notice notice-info ctlab-plugins-notice"><p>%1$s</p><p><a href="%2$s">%3$s</a></p></div>',
 			$message, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above; only our own link tags are added.
 			esc_url( $dismiss_url ),
-			esc_html__( 'Dismiss this notice', 'checkout-test-lab-for-woocommerce' )
+			esc_html__( 'Hide this message', 'checkout-test-lab-for-woocommerce' )
 		);
 	}
 
@@ -99,7 +99,7 @@ class CTLab_Admin {
 	 */
 	public static function handle_dismiss_notice() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'checkout-test-lab-for-woocommerce' ), 403 );
+			wp_die( esc_html__( 'Only store managers can do this.', 'checkout-test-lab-for-woocommerce' ), 403 );
 		}
 		check_admin_referer( 'ctlab_dismiss_notice' );
 		CTLab_Settings::dismiss( 'plugins_notice' );

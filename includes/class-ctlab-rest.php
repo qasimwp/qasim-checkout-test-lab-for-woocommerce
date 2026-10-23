@@ -34,7 +34,7 @@ class CTLab_Rest {
 		}
 		return new WP_Error(
 			'ctlab_forbidden',
-			__( 'Sorry, you are not allowed to use Checkout Test Lab.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Only store managers can use Checkout Test Lab.', 'checkout-test-lab-for-woocommerce' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
@@ -238,16 +238,57 @@ class CTLab_Rest {
 		$items = array();
 		foreach ( array_map( 'absint', (array) $ids ) as $id ) {
 			$product = $id ? wc_get_product( $id ) : null;
-			if ( ! self::is_testable_product( $product ) ) {
+			if ( ! self::is_listable_product( $product ) ) {
 				continue;
 			}
-			$items[] = self::product_to_array( $product );
+			// Products that cannot be bought are listed too, greyed out with the reason.
+			$reason  = self::unavailable_reason( $product );
+			$items[] = array_merge(
+				self::product_to_array( $product ),
+				array(
+					'available' => '' === $reason,
+					'reason'    => $reason,
+				)
+			);
 			if ( count( $items ) >= 10 ) {
 				break;
 			}
 		}
 
 		return rest_ensure_response( $items );
+	}
+
+	/**
+	 * Whether a product may appear in the search list: a published simple product or variation.
+	 *
+	 * @param WC_Product|null|false $product Product.
+	 * @return bool
+	 */
+	private static function is_listable_product( $product ) {
+		if ( ! $product instanceof WC_Product || ! $product->is_type( array( 'simple', 'variation' ) ) ) {
+			return false;
+		}
+		$status_product = $product->is_type( 'variation' ) ? wc_get_product( $product->get_parent_id() ) : $product;
+		return $status_product && 'publish' === $status_product->get_status();
+	}
+
+	/**
+	 * Why a listed product cannot be picked, or '' when it can.
+	 *
+	 * @param WC_Product $product Product.
+	 * @return string
+	 */
+	private static function unavailable_reason( WC_Product $product ) {
+		if ( ! $product->is_in_stock() ) {
+			return __( 'Out of stock', 'checkout-test-lab-for-woocommerce' );
+		}
+		if ( '' === $product->get_price() ) {
+			return __( 'No price set', 'checkout-test-lab-for-woocommerce' );
+		}
+		if ( ! $product->is_purchasable() ) {
+			return __( 'Cannot be bought', 'checkout-test-lab-for-woocommerce' );
+		}
+		return '';
 	}
 
 	/**
@@ -271,7 +312,7 @@ class CTLab_Rest {
 			if ( ! self::is_testable_product( $product ) || ( $item['variation_id'] && $product->get_parent_id() !== $item['product_id'] ) ) {
 				return new WP_Error(
 					'ctlab_bad_product',
-					__( 'One of the chosen products cannot be bought. Pick a published, in-stock simple product or variation.', 'checkout-test-lab-for-woocommerce' ),
+					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'checkout-test-lab-for-woocommerce' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -582,11 +623,11 @@ class CTLab_Rest {
 	 */
 	public static function validate_customer( $value ) {
 		if ( ! is_array( $value ) ) {
-			return new WP_Error( 'ctlab_bad_customer', __( 'The test customer is not valid.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+			return new WP_Error( 'ctlab_bad_customer', __( 'Check the customer details and try again.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 		}
 		foreach ( $value as $key => $field ) {
 			if ( ! is_string( $field ) || strlen( $field ) > 100 ) {
-				return new WP_Error( 'ctlab_bad_customer', __( 'Each customer field must be text of up to 100 characters.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+				return new WP_Error( 'ctlab_bad_customer', __( 'Customer details can be up to 100 characters each.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 			}
 		}
 

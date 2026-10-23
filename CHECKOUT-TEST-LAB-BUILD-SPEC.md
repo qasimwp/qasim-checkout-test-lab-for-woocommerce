@@ -253,6 +253,7 @@ While a session is live and the user is a tester:
   ```
 
   Classic: `woocommerce_before_thankyou`. Block order confirmation: use the `render_block` filter on the order-confirmation status block. **(verify)** both pages show the card. "Run again" links to the Test Lab screen with the same choices pre-selected (store the last choices in `ctlab_settings`). "Delete this test order" is a nonce-protected `admin-post` action that first confirms the order is flagged.
+- The result card and the checkout notice are printed at most once per request (owner change, Phase 3 fixes). The block Order Confirmation Status block runs `woocommerce_before_thankyou` itself, so every path goes through one shared render function with a static "already printed" guard. The card sits above the order details at the width of the order details on classic and block themes.
 - Styles come from `assets/front.css`, enqueued only when a session is live or a flagged order is being shown, and only for testers.
 
 ### F7 Test orders (M7)
@@ -315,7 +316,7 @@ Namespace `ctlab/v1`. **Every route:** `permission_callback` returns `current_us
 
 | Method and route | Purpose | Request | Response |
 | --- | --- | --- | --- |
-| `GET /products?search=` | Product search for step 1 | `search` string (max 50 chars) | up to 10 `{ id, name, price_text, in_stock, type }`; only simple products and variations that are purchasable |
+| `GET /products?search=` | Product search for step 1 | `search` string (max 50 chars) | up to 10 `{ id, product_id, variation_id, name, price_text, in_stock, type, available, reason }`; published simple products and variations. Items that cannot be bought are included with `available: false` and a plain `reason` ("Out of stock", "No price set", "Cannot be bought") so the list can show them greyed out; they cannot be picked. (Owner change, Phase 3 fixes.) |
 | `POST /session` | Validate choices, create session, return start link | `{ items[1..20], coupon, customer{...}, result, keep_stock, send_emails }` | `{ start_url, expires }` |
 | `POST /session/end` | End the session | none | `{ ok }` |
 | `POST /preview` | Preview (F8) | `{ items[1..20], coupon, address{ country, state, postcode, city } }` | `{ ok, mode: "full" or "limited", summary{...}, shipping{ zone, needs_shipping, methods[] }, payment{ methods[] }, attribution[], notes[] }` |
@@ -336,6 +337,8 @@ Namespace `ctlab/v1`. **Every route:** `permission_callback` returns `current_us
 
 **Design rules:** native WordPress admin look; plain words (say "payment method", never "gateway"); one primary button per tab; no icons-only meaning (every status has an icon and a word); every failure message says what to do next; no colour settings; no images.
 
+**Plain-language rules (owner change, Phase 3 fixes):** plain words at about a school grade 6 to 8 reading level; short sentences, at most two per message ("What it means" and "What to do" one short sentence each where possible); never show the words gateway, session, HPOS, REST, nonce, endpoint, token, filter, hook, slug, payload, instance or zone_id; say what happened and what to do next, with no blame, scare words or vague "an error occurred"; the same word for the same thing everywhere (test order, test checkout, payment method, shipping method, Checkout check, Test Lab); buttons start with a verb; every string stays in a translation function with the text domain; anything longer than two sentences goes behind a one-line "More info" toggle.
+
 ### Tab 1: Test checkout (default)
 
 ```
@@ -346,7 +349,9 @@ WooCommerce > Test Lab
                 (shown after a check has run; otherwise: "Run a quick check" link to the Checkout check tab)
 
 1  What should the customer buy?
-   [ Search products...          ]    Auto-picked: "NAME" (in stock)    Quantity [1]    Coupon [ optional ]
+   Find a product [ Type a product name ]   (results open in a dropdown panel: bold name, stock word, price; arrow keys, Enter, Escape)
+   | NAME  [Auto-picked]  PRICE  [In stock]        Quantity [1]  [Remove] |
+   Coupon (optional) [          ]
 
 2  Who is buying?
    (o) Me: NAME     ( ) PRESET NAME     ( ) + New preset (should-have)
@@ -400,11 +405,13 @@ Changed since last check: Guest checkout is now off.   (only when something chan
 FAIL  Title                                                                    [Fix]
       What it means: ...   What to do: ...
 WARN  Title                                                                    [Fix]
-OK    N checks passed  (show / hide list)
+Working well (N)                                     [Hide passed checks]
+OK    Title
+      one short line
 INFO  Title
 ```
 
-Order: fails, warnings, info, then the passed list collapsed by default. Running the check happens automatically on first open and on Recheck; show a "Checking..." state.
+Order: fails, warnings, info, then the passed checks, shown open by default under "Working well (N)" with a Hide/Show toggle (a button with aria-expanded; the choice may be remembered in the browser). (Owner change, Phase 3 fixes.) Running the check happens automatically on first open and on Recheck; show a "Checking..." state.
 
 ### Tab 3: Test orders
 
@@ -426,7 +433,7 @@ A `widefat` table: order number (link to the edit screen), date, result, total, 
 | Verdict, warnings only | Your checkout works, but %d thing deserves a look. / ...%d things deserve a look. |
 | Help link (if enabled) | Stuck? Ask the developer (links to `OWNER_SUPPORT_URL`, opens in a new tab with `rel="noopener noreferrer"`) |
 | Limited preview notice | I could not simulate payment methods on this store. Here are the ones that are switched on. |
-| Generic error | Something went wrong. Try again. If it keeps happening, turn on WP_DEBUG and check the log. |
+| Generic error | That did not work. Reload the page and try again. (Owner change, Phase 3 fixes: plain-language rule.) |
 
 The "Ask the developer" link appears in the footer of our screen and inside an explainer result that contains a hidden method, only when `show_help_link` is on. Add a checkbox "Show the Ask the developer link" under More options on tab 1. No banners, popups or images anywhere.
 
