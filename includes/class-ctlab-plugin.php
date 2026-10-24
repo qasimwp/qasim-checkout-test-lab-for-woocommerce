@@ -109,4 +109,17 @@ class CTLab_Plugin {
 		require_once CTLAB_DIR . 'includes/class-ctlab-gateway-blocks.php';
 		$registry->register( new CTLab_Gateway_Blocks() );
 	}
+
+	/**
+	 * Version string for an asset: the plugin version plus the file's modified time, so browsers
+	 * fetch a changed file instead of a cached copy. Falls back to the plugin version.
+	 *
+	 * @param string $file Path relative to the plugin folder, for example 'assets/admin.js'.
+	 * @return string
+	 */
+	public static function asset_version( $file ) {
+		$path = CTLAB_DIR . $file;
+		$time = is_file( $path ) ? filemtime( $path ) : false;
+		return $time ? CTLAB_VERSION . '.' . $time : CTLAB_VERSION;
+	}
 }

@@ -216,7 +216,7 @@ class CTLab_Gateway_Blocks extends AbstractPaymentMethodType {
 			'ctlab-gateway-blocks',
 			CTLAB_URL . 'assets/gateway-blocks.js',
 			array( 'wc-blocks-registry', 'wc-settings', 'wp-element', 'wp-i18n', 'wp-html-entities' ),
-			CTLAB_VERSION,
+			CTLab_Plugin::asset_version( 'assets/gateway-blocks.js' ),
 			true
 		);
 		wp_set_script_translations( 'ctlab-gateway-blocks', 'checkout-test-lab-for-woocommerce' );
@@ -2133,7 +2133,7 @@ class CTLab_Front {
 	 */
 	public static function enqueue() {
 		if ( CTLab_Session::is_live() || null !== self::received_test_order() ) {
-			wp_enqueue_style( 'ctlab-front', CTLAB_URL . 'assets/front.css', array(), CTLAB_VERSION );
+			wp_enqueue_style( 'ctlab-front', CTLAB_URL . 'assets/front.css', array(), CTLab_Plugin::asset_version( 'assets/front.css' ) );
 		}
 	}
 
@@ -2314,7 +2314,7 @@ class CTLab_Front {
 }
 ==================== END OF FILE: includes/class-ctlab-front.php ====================
 
-==================== FILE: includes/class-ctlab-plugin.php (112 lines) ====================
+==================== FILE: includes/class-ctlab-plugin.php (125 lines) ====================
 
 <?php
 /**
@@ -2426,6 +2426,19 @@ class CTLab_Plugin {
 		}
 		require_once CTLAB_DIR . 'includes/class-ctlab-gateway-blocks.php';
 		$registry->register( new CTLab_Gateway_Blocks() );
+	}
+
+	/**
+	 * Version string for an asset: the plugin version plus the file's modified time, so browsers
+	 * fetch a changed file instead of a cached copy. Falls back to the plugin version.
+	 *
+	 * @param string $file Path relative to the plugin folder, for example 'assets/admin.js'.
+	 * @return string
+	 */
+	public static function asset_version( $file ) {
+		$path = CTLAB_DIR . $file;
+		$time = is_file( $path ) ? filemtime( $path ) : false;
+		return $time ? CTLAB_VERSION . '.' . $time : CTLAB_VERSION;
 	}
 }
 ==================== END OF FILE: includes/class-ctlab-plugin.php ====================

@@ -108,7 +108,7 @@ class CTLab_Front {
 	 */
 	public static function enqueue() {
 		if ( CTLab_Session::is_live() || null !== self::received_test_order() ) {
-			wp_enqueue_style( 'ctlab-front', CTLAB_URL . 'assets/front.css', array(), CTLAB_VERSION );
+			wp_enqueue_style( 'ctlab-front', CTLAB_URL . 'assets/front.css', array(), CTLab_Plugin::asset_version( 'assets/front.css' ) );
 		}
 	}
 

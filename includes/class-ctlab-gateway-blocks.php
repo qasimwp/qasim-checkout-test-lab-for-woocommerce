@@ -50,7 +50,7 @@ class CTLab_Gateway_Blocks extends AbstractPaymentMethodType {
 			'ctlab-gateway-blocks',
 			CTLAB_URL . 'assets/gateway-blocks.js',
 			array( 'wc-blocks-registry', 'wc-settings', 'wp-element', 'wp-i18n', 'wp-html-entities' ),
-			CTLAB_VERSION,
+			CTLab_Plugin::asset_version( 'assets/gateway-blocks.js' ),
 			true
 		);
 		wp_set_script_translations( 'ctlab-gateway-blocks', 'checkout-test-lab-for-woocommerce' );

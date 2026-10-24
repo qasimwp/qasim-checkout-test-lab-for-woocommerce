@@ -141,8 +141,8 @@ class CTLab_Admin {
 			return;
 		}
 
-		wp_enqueue_style( 'ctlab-admin', CTLAB_URL . 'assets/admin.css', array(), CTLAB_VERSION );
-		wp_enqueue_script( 'ctlab-admin', CTLAB_URL . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), CTLAB_VERSION, true );
+		wp_enqueue_style( 'ctlab-admin', CTLAB_URL . 'assets/admin.css', array(), CTLab_Plugin::asset_version( 'assets/admin.css' ) );
+		wp_enqueue_script( 'ctlab-admin', CTLAB_URL . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), CTLab_Plugin::asset_version( 'assets/admin.js' ), true );
 		wp_set_script_translations( 'ctlab-admin', 'checkout-test-lab-for-woocommerce' );
 		wp_add_inline_script( 'ctlab-admin', 'window.CTLAB = ' . wp_json_encode( self::script_data() ) . ';', 'before' );
 	}
