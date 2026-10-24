@@ -6,6 +6,65 @@
 	--ctlab-brand-dark: #0b5e57;
 	--ctlab-ink: #0b2a2e;
 	--ctlab-tint: #e6f4f2;
+
+	/* WordPress colours radios, checkboxes and focus rings with these; inside Test Lab they are teal. */
+	--wp-admin-theme-color: #0f766e;
+	--wp-admin-theme-color--rgb: 15, 118, 110;
+	--wp-admin-theme-color-darker-10: #094944;
+	--wp-admin-theme-color-darker-10--rgb: 9, 73, 68;
+	--wp-admin-theme-color-darker-20: #031c1a;
+	--wp-admin-theme-color-darker-20--rgb: 3, 28, 26;
+}
+
+.wrap.ctlab > h1 {
+	color: var(--ctlab-ink);
+	font-weight: 700;
+}
+
+/* Text links (not buttons or tabs). */
+.ctlab a:not(.button):not(.nav-tab),
+.wp-core-ui .ctlab .button-link:not(.button-link-delete) {
+	color: var(--ctlab-brand);
+	text-decoration: underline;
+}
+
+.ctlab a:not(.button):not(.nav-tab):hover,
+.ctlab a:not(.button):not(.nav-tab):focus,
+.wp-core-ui .ctlab .button-link:not(.button-link-delete):hover,
+.wp-core-ui .ctlab .button-link:not(.button-link-delete):focus {
+	color: var(--ctlab-brand-dark);
+}
+
+.ctlab a:not(.button):not(.nav-tab):focus,
+.wp-core-ui .ctlab .button-link:not(.button-link-delete):focus {
+	box-shadow: 0 0 0 2px var(--ctlab-brand);
+}
+
+/* Secondary buttons: teal outline. The red Remove button and disabled buttons keep their look. */
+.wp-core-ui .ctlab .button:not(.button-primary):not(.ctlab-item__remove):not(:disabled):not(.disabled) {
+	background: transparent;
+	border: 1px solid var(--ctlab-brand);
+	color: var(--ctlab-brand);
+}
+
+.wp-core-ui .ctlab .button:not(.button-primary):not(.ctlab-item__remove):not(:disabled):not(.disabled):hover,
+.wp-core-ui .ctlab .button:not(.button-primary):not(.ctlab-item__remove):not(:disabled):not(.disabled):focus {
+	background: var(--ctlab-tint);
+	border-color: var(--ctlab-brand-dark);
+	color: var(--ctlab-brand-dark);
+}
+
+.wp-core-ui .ctlab .button:not(.button-primary):not(.ctlab-item__remove):not(:disabled):not(.disabled):focus {
+	box-shadow: 0 0 0 1px var(--ctlab-brand-dark);
+	outline: 2px solid transparent;
+}
+
+/* Focus ring of text fields and selects. */
+.ctlab input:not([type="checkbox"]):not([type="radio"]):focus,
+.ctlab select:focus,
+.ctlab textarea:focus {
+	border-color: var(--ctlab-brand);
+	box-shadow: 0 0 0 1px var(--ctlab-brand);
 }
 
 .ctlab .ctlab-form,
@@ -19,25 +78,30 @@
 }
 
 .ctlab .nav-tab:hover,
-.ctlab .nav-tab:focus {
+.ctlab .nav-tab:focus-visible {
 	color: var(--ctlab-brand);
 }
 
-.ctlab .nav-tab:focus {
-	box-shadow: 0 0 0 2px var(--ctlab-brand);
-	outline: 2px solid transparent;
+/* No focus box after a mouse click; the keyboard gets an outline. */
+.ctlab .nav-tab:focus:not(:focus-visible) {
+	box-shadow: none;
+	outline: none;
 }
 
-/* An inset shadow draws the bottom bar, so the tab keeps its size. */
+.ctlab .nav-tab:focus-visible {
+	box-shadow: none;
+	outline: 2px solid var(--ctlab-brand);
+	outline-offset: 2px;
+}
+
+/* An inset shadow draws the bottom bar, so the tab keeps its size. After the focus rules so the bar stays. */
 .ctlab .nav-tab-active,
-.ctlab .nav-tab-active:hover {
+.ctlab .nav-tab-active:hover,
+.ctlab .nav-tab-active:focus,
+.ctlab .nav-tab-active:focus:not(:focus-visible),
+.ctlab .nav-tab-active:focus-visible {
 	color: var(--ctlab-ink);
 	box-shadow: inset 0 -3px 0 var(--ctlab-brand);
-}
-
-.ctlab .nav-tab-active:focus {
-	color: var(--ctlab-ink);
-	box-shadow: inset 0 -3px 0 var(--ctlab-brand), 0 0 0 2px var(--ctlab-brand);
 }
 
 /* Primary buttons. Disabled buttons keep the WordPress look. */
