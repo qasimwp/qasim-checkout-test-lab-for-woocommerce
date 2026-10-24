@@ -171,6 +171,48 @@ class CTLab_Orders {
 	}
 
 	/**
+	 * Seconds an order may predate the session and still count as created during it. Both times come from
+	 * the server clock in whole seconds (the session's time() and WooCommerce's date_created), so an order
+	 * placed the same second the test starts can round to one second earlier. Five seconds covers that and
+	 * is far too short to start a test and then reuse an older order.
+	 */
+	const SESSION_SLACK = 5;
+
+	/**
+	 * Whether the test session may flag this order. Server-side data only.
+	 *
+	 * True only for an order of the current tester, created during this session, from WooCommerce's own
+	 * checkout ('checkout' for the classic checkout, 'store-api' for the block checkout) and not flagged
+	 * yet, or already flagged by us (so a "Fails" result can be retried on the same order), and still
+	 * unpaid (WooCommerce sets 'pending' before payment; a resumed classic order can be 'failed').
+	 *
+	 * @param WC_Order $order          Order.
+	 * @param array    $session        Live session from CTLab_Session::get().
+	 * @param string   $payment_method Required payment method, or '' when no payment is taken (zero total).
+	 * @return bool
+	 */
+	public static function is_eligible_for_session( WC_Order $order, array $session, $payment_method = '' ) {
+		if ( ! is_user_logged_in() || ! current_user_can( 'manage_woocommerce' ) || ! CTLab_Session::is_live() ) {
+			return false;
+		}
+		if ( (int) $order->get_customer_id() !== get_current_user_id() ) {
+			return false;
+		}
+		$created = $order->get_date_created();
+		if ( ! $created || $created->getTimestamp() < (int) $session['created'] - self::SESSION_SLACK ) {
+			return false;
+		}
+		$fresh = in_array( $order->get_created_via(), array( 'checkout', 'store-api' ), true ) && ! self::is_flagged( $order );
+		if ( ! $fresh && ! self::is_flagged( $order ) ) {
+			return false;
+		}
+		if ( ! $order->has_status( array( 'pending', 'failed' ) ) ) {
+			return false;
+		}
+		return '' === $payment_method || $payment_method === $order->get_payment_method();
+	}
+
+	/**
 	 * Flag an order as a test order and copy the session options to it. Saves the order.
 	 *
 	 * @param WC_Order $order   Order.
@@ -323,7 +365,7 @@ class CTLab_Orders {
 			return;
 		}
 		$session = CTLab_Session::get();
-		if ( null === $session || $order->needs_payment() || (int) $order->get_customer_id() !== get_current_user_id() ) {
+		if ( null === $session || $order->needs_payment() || ! self::is_eligible_for_session( $order, $session ) ) {
 			return;
 		}
 		if ( 'ctlab_test' === $order->get_payment_method() ) {

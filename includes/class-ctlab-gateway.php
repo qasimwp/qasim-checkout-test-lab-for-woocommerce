@@ -112,6 +112,13 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 			return array( 'result' => 'failure' );
 		}
 
+		// Only an order placed at checkout during this test may become a test order (for example, not an
+		// older unpaid order sent here from its "Pay for order" page). Leave any other order exactly as it is.
+		if ( ! CTLab_Orders::is_eligible_for_session( $order, $session, $this->id ) ) {
+			wc_add_notice( __( 'This order was not created by the current test, so it was left alone.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			return array( 'result' => 'failure' );
+		}
+
 		CTLab_Orders::flag( $order, $session );
 		$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'checkout-test-lab-for-woocommerce' ) );
 		$order->save();

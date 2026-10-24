@@ -42,8 +42,8 @@ class CTLab_Admin {
 	public static function menu() {
 		$suffix            = add_submenu_page(
 			'woocommerce',
-			__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Checkout Test Lab', 'checkout-test-lab-for-woocommerce' ), // Browser tab title.
+			__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ),          // Menu label: short on purpose.
 			'manage_woocommerce',
 			'ctlab',
 			array( __CLASS__, 'render' )
@@ -122,7 +122,10 @@ class CTLab_Admin {
 			CTLab_Settings::dismiss( 'plugins_notice' );
 		}
 		echo '<div class="wrap ctlab" id="ctlab-app">';
-		echo '<h1>' . esc_html__( 'Test Lab', 'checkout-test-lab-for-woocommerce' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Checkout Test Lab', 'checkout-test-lab-for-woocommerce' ) . '</h1>';
+		echo '<p class="description">' . esc_html__( 'Test your checkout, see why a shipping or payment method is missing, and check your store settings.', 'checkout-test-lab-for-woocommerce' ) . '</p>';
+		// WordPress moves admin notices below this marker, so they sit under the line above.
+		echo '<hr class="wp-header-end">';
 		echo '<noscript><div class="notice notice-error"><p>' . esc_html__( 'Test Lab needs JavaScript. Turn it on in your browser and reload this page.', 'checkout-test-lab-for-woocommerce' ) . '</p></div></noscript>';
 		echo '</div>';
 	}

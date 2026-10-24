@@ -1332,7 +1332,8 @@
 	}
 
 	function render() {
-		var heading = app.querySelector( 'h1' );
+		// Keep the PHP header (heading, description line, notice marker); build everything after it.
+		var heading = app.querySelector( '.wp-header-end' ) || app.querySelector( 'h1' );
 		while ( app.lastChild && app.lastChild !== heading ) {
 			app.removeChild( app.lastChild );
 		}
@@ -1367,4 +1368,21 @@
 	}
 
 	render();
+
+	// Tabs and loaded results change the page height without a reload. WordPress measures the page once to
+	// decide whether to pin its admin menu, so tell it to measure again (the same 'wp-pin-menu' event core's
+	// widgets screen sends). Without this a long menu can stay pinned on a short tab and the page stops scrolling.
+	if ( 'ResizeObserver' in window ) {
+		var pinQueued = false;
+		new window.ResizeObserver( function () {
+			if ( pinQueued ) {
+				return;
+			}
+			pinQueued = true;
+			window.requestAnimationFrame( function () {
+				pinQueued = false;
+				document.dispatchEvent( new window.Event( 'wp-pin-menu' ) );
+			} );
+		} ).observe( app );
+	}
 }() );

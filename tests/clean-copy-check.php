@@ -74,6 +74,8 @@ try {
 	require_once ABSPATH . 'wp-admin/includes/admin.php';
 	do_action( 'admin_menu' );
 	$ctlab_hook = get_plugin_page_hookname( 'ctlab', 'woocommerce' );
+	// Like wp-admin does before printing a screen; without it WooCommerce and core code log "non-object" notices.
+	set_current_screen( $ctlab_hook );
 	do_action( 'admin_enqueue_scripts', $ctlab_hook );
 	ob_start();
 	CTLab_Admin::render();

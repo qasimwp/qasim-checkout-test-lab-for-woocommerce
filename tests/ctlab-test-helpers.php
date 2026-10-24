@@ -185,6 +185,35 @@ function ctlab_t_order( $customer_id, $flag ) {
 }
 
 /**
+ * A temporary order shaped like one WooCommerce's checkout creates (deleted at the end): created_via
+ * 'checkout' (classic, class-wc-checkout.php:451) or 'store-api' (block, OrderController.php:56),
+ * payment method ctlab_test, status pending, not flagged.
+ *
+ * @param int    $customer_id Customer (0 for a guest).
+ * @param string $via         'checkout' or 'store-api'.
+ * @param bool   $zero        Zero total (a 100% coupon order) instead of a priced line.
+ * @return WC_Order
+ */
+function ctlab_t_checkout_order( $customer_id, $via = 'checkout', $zero = false ) {
+	$order = ctlab_t_order( $customer_id, false );
+	if ( $zero ) {
+		foreach ( $order->get_items( array( 'line_item', 'fee' ) ) as $item_id => $item ) {
+			$order->remove_item( $item_id );
+		}
+		$fee = new WC_Order_Item_Fee();
+		$fee->set_name( 'CTLab zero line' );
+		$fee->set_total( '0' );
+		$order->add_item( $fee );
+		$order->calculate_totals();
+	}
+	$order->set_created_via( $via );
+	$order->set_payment_method( 'ctlab_test' );
+	$order->set_status( 'pending' );
+	$order->save();
+	return $order;
+}
+
+/**
  * A login cookie and a REST nonce for a user, for HTTP requests (login removed at the end).
  *
  * @param int $user_id User.

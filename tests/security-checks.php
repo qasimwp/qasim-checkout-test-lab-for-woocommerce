@@ -87,11 +87,11 @@ try {
 		wp_set_current_user( $ctlab_uid );
 		ctlab_sec_reset_cache();
 		ctlab_t_check( "{$ctlab_label}: is_available() is false", false === $ctlab_gw->is_available() );
-		$ctlab_order = ctlab_t_order( $ctlab_uid, false );
+		$ctlab_order = ctlab_t_checkout_order( $ctlab_uid );
 		$ctlab_r     = $ctlab_gw->process_payment( $ctlab_order->get_id() );
 		wc_clear_notices();
 		$ctlab_fresh = wc_get_order( $ctlab_order->get_id() );
-		ctlab_t_check( "{$ctlab_label}: process_payment() refuses and does not flag or pay the order", 'failure' === $ctlab_r['result'] && '' === $ctlab_fresh->get_created_via() && $ctlab_fresh->has_status( 'pending' ) );
+		ctlab_t_check( "{$ctlab_label}: process_payment() refuses and does not flag or pay the order", 'failure' === $ctlab_r['result'] && ! CTLab_Orders::is_flagged( $ctlab_fresh ) && $ctlab_fresh->has_status( 'pending' ) );
 	}
 
 	/* ---------- 2. Payment method works for testers with a live test ---------- */
@@ -102,7 +102,7 @@ try {
 		CTLab_Session::create( ctlab_sec_session_data() );
 		ctlab_sec_reset_cache();
 		ctlab_t_check( "{$ctlab_label} with a test: is_available() is true", true === $ctlab_gw->is_available() );
-		$ctlab_order = ctlab_t_order( $ctlab_uid, false );
+		$ctlab_order = ctlab_t_checkout_order( $ctlab_uid );
 		$ctlab_r     = $ctlab_gw->process_payment( $ctlab_order->get_id() );
 		wc_clear_notices();
 		$ctlab_fresh = wc_get_order( $ctlab_order->get_id() );
@@ -112,10 +112,10 @@ try {
 	wp_set_current_user( $ctlab_manager );
 	ctlab_sec_reset_cache();
 	CTLab_Session::create( ctlab_sec_session_data() );
-	$ctlab_other = ctlab_t_order( $ctlab_customer, false );
+	$ctlab_other = ctlab_t_checkout_order( $ctlab_customer );
 	$ctlab_r     = $ctlab_gw->process_payment( $ctlab_other->get_id() );
 	wc_clear_notices();
-	ctlab_t_check( 'shop manager with a test: refuses an order that belongs to someone else', 'failure' === $ctlab_r['result'] && '' === wc_get_order( $ctlab_other->get_id() )->get_created_via() );
+	ctlab_t_check( 'shop manager with a test: refuses an order that belongs to someone else', 'failure' === $ctlab_r['result'] && ! CTLab_Orders::is_flagged( wc_get_order( $ctlab_other->get_id() ) ) && wc_get_order( $ctlab_other->get_id() )->has_status( 'pending' ) );
 	CTLab_Session::end( 'manual' );
 
 	/* ---------- 3. Test lifetime and start-link token ---------- */

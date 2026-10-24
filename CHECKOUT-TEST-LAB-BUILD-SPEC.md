@@ -336,7 +336,7 @@ Namespace `ctlab/v1`. **Every route:** `permission_callback` returns `current_us
 ---
 ## 8. Admin UI and copy
 
-**Screen:** submenu "Test Lab" under WooCommerce, capability `manage_woocommerce`, slug `ctlab`. The PHP side prints only the shell (`<div class="wrap ctlab" id="ctlab-app">` with a `<noscript>` message) and enqueues `assets/admin.js` and `assets/admin.css` with an inline data object `CTLAB` (REST root is handled by `wp-api-fetch`; pass: settings, the "Me" preset, the seven results with labels and help text, checkout type, currency symbol, store base country, `showHelpLink`, `supportUrl`). The JavaScript builds the three tabs. Tab state is kept in the URL hash (`#run`, `#check`, `#orders`).
+**Screen:** submenu "Test Lab" under WooCommerce, capability `manage_woocommerce`, slug `ctlab`. The PHP side prints only the shell (`<div class="wrap ctlab" id="ctlab-app">` with the heading "Checkout Test Lab", one description line, an `<hr class="wp-header-end">` and a `<noscript>` message; owner change, Phase 6 fixes: the menu label stays "Test Lab") and enqueues `assets/admin.js` and `assets/admin.css` with an inline data object `CTLAB` (REST root is handled by `wp-api-fetch`; pass: settings, the "Me" preset, the seven results with labels and help text, checkout type, currency symbol, store base country, `showHelpLink`, `supportUrl`). The JavaScript builds the three tabs. Tab state is kept in the URL hash (`#run`, `#check`, `#orders`).
 
 **Design rules:** native WordPress admin look; plain words (say "payment method", never "gateway"); one primary button per tab; no icons-only meaning (every status has an icon and a word); every failure message says what to do next; no colour settings; no images.
 
@@ -509,7 +509,7 @@ Each check returns `{ code, status: "pass" | "warn" | "fail" | "info", title, me
 
 1. Capability is `manage_woocommerce` on every screen, REST route and admin-post action. Never check a role name.
 2. The test payment method checks capability and a live session in `is_available()` and again in `process_payment()`.
-3. Every action that changes or deletes an order first confirms `created_via === 'ctlab_test'` and the `_ctlab_test` meta. Never complete, refund, edit or delete any other order.
+3. Every action that changes or deletes an order first confirms `created_via === 'ctlab_test'` and the `_ctlab_test` meta. Never complete, refund, edit or delete any other order. (Owner change, Phase 6 fixes, CTL-01/CTL-02:) An order may be flagged only through `CTLab_Orders::is_eligible_for_session()`: the tester's own order, created during the live session (5 seconds slack), from WooCommerce's checkout (`created_via` 'checkout' or 'store-api') and not flagged yet, or already flagged by us (Fails retry), status pending or failed, and paid with `ctlab_test` when a payment is taken. Any other order is left alone with the notice "This order was not created by the current test, so it was left alone."
 4. The start link token is 32 random bytes (hex), stored only as an HMAC, valid 5 minutes, single use, accepted only for a logged-in user with the capability and the matching session.
 5. REST: `permission_callback` on every route, declared and validated args, cookie nonce through `wp-api-fetch`. `admin-post` actions: nonce plus capability.
 6. Escape all output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses` with an explicit allow-list for the few HTML tags used). JavaScript uses `textContent`.
