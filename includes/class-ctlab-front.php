@@ -144,7 +144,7 @@ class CTLab_Front {
 		$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
 
 		if ( 'woocommerce/checkout' === $name && ! is_order_received_page() ) {
-			return self::notice_once() . $content;
+			return self::notice_once( self::align_class( $content ) ) . $content;
 		}
 
 		if ( 'woocommerce/order-confirmation-status' === $name ) {
@@ -155,15 +155,35 @@ class CTLab_Front {
 	}
 
 	/**
-	 * The checkout notice HTML the first time it is asked for in a request, then ''.
+	 * The wide or full alignment class of a block's wrapper, or ''. A theme's constrained layout
+	 * sizes the notice like the block next to it only when both have the same alignment class.
 	 *
+	 * @param string $content Block HTML.
 	 * @return string
 	 */
-	private static function notice_once() {
+	private static function align_class( $content ) {
+		$tags = new WP_HTML_Tag_Processor( $content );
+		if ( $tags->next_tag() ) {
+			foreach ( array( 'alignwide', 'alignfull' ) as $class ) {
+				if ( $tags->has_class( $class ) ) {
+					return $class;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The checkout notice HTML the first time it is asked for in a request, then ''.
+	 *
+	 * @param string $align_class Alignment class of the checkout block, or ''.
+	 * @return string
+	 */
+	private static function notice_once( $align_class = '' ) {
 		if ( self::$printed['notice'] ) {
 			return '';
 		}
-		$html = self::checkout_notice_html();
+		$html = self::checkout_notice_html( $align_class );
 		if ( '' !== $html ) {
 			self::$printed['notice'] = true;
 		}
@@ -213,21 +233,28 @@ class CTLab_Front {
 	/**
 	 * Checkout notice HTML, empty when no test is live.
 	 *
+	 * @param string $align_class Alignment class of the checkout block, or ''.
 	 * @return string
 	 */
-	private static function checkout_notice_html() {
+	private static function checkout_notice_html( $align_class = '' ) {
 		$session = CTLab_Session::get();
 		if ( null === $session ) {
 			return '';
 		}
-		$text = sprintf(
+		$detail = sprintf(
 			/* translators: %s: result name, for example "Processing". */
-			__( 'Test checkout: no real payment will be taken. Result: %s.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Result: %s', 'checkout-test-lab-for-woocommerce' ),
 			CTLab_Results::label( (string) $session['result'] )
 		);
+		// A lab flask. Static markup, hidden from screen readers.
+		$icon = '<svg class="ctlab-notice__icon" aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.2L4.7 18.3A1.8 1.8 0 0 0 6.3 21h11.4a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3"/><path d="M7.2 15h9.6"/></svg>';
 		return sprintf(
-			'<div class="ctlab-notice" role="status"><span class="ctlab-notice__text">%1$s</span> <a class="ctlab-notice__end" href="%2$s">%3$s</a></div>',
-			esc_html( $text ),
+			'<div class="%1$s" role="status">%2$s<div class="ctlab-notice__body"><span class="ctlab-notice__pill">%3$s</span> <span class="ctlab-notice__main">%4$s</span> <span class="ctlab-notice__detail">%5$s</span></div> <a class="ctlab-notice__end" href="%6$s">%7$s</a></div>',
+			esc_attr( trim( 'ctlab-notice ' . $align_class ) ),
+			$icon,
+			esc_html__( 'TEST MODE', 'checkout-test-lab-for-woocommerce' ),
+			esc_html__( 'No real payment will be taken.', 'checkout-test-lab-for-woocommerce' ),
+			esc_html( $detail ),
 			esc_url( CTLab_Start::end_url() ),
 			esc_html__( 'End test', 'checkout-test-lab-for-woocommerce' )
 		);

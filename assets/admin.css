@@ -1,5 +1,13 @@
 /* Checkout Test Lab admin screen. Logical properties only, so RTL needs no separate file. */
 
+/* Brand colours, for accents only. Status colours (OK, NO, warning, info) stay as they are. */
+.ctlab {
+	--ctlab-brand: #0f766e;
+	--ctlab-brand-dark: #0b5e57;
+	--ctlab-ink: #0b2a2e;
+	--ctlab-tint: #e6f4f2;
+}
+
 .ctlab .ctlab-form,
 .ctlab .ctlab-orders,
 .ctlab .ctlab-placeholder {
@@ -8,6 +16,52 @@
 
 .ctlab .nav-tab-wrapper {
 	margin-block-end: 16px;
+}
+
+.ctlab .nav-tab:hover,
+.ctlab .nav-tab:focus {
+	color: var(--ctlab-brand);
+}
+
+.ctlab .nav-tab:focus {
+	box-shadow: 0 0 0 2px var(--ctlab-brand);
+	outline: 2px solid transparent;
+}
+
+/* An inset shadow draws the bottom bar, so the tab keeps its size. */
+.ctlab .nav-tab-active,
+.ctlab .nav-tab-active:hover {
+	color: var(--ctlab-ink);
+	box-shadow: inset 0 -3px 0 var(--ctlab-brand);
+}
+
+.ctlab .nav-tab-active:focus {
+	color: var(--ctlab-ink);
+	box-shadow: inset 0 -3px 0 var(--ctlab-brand), 0 0 0 2px var(--ctlab-brand);
+}
+
+/* Primary buttons. Disabled buttons keep the WordPress look. */
+.wp-core-ui .ctlab .button-primary:not(:disabled):not(.disabled) {
+	background: var(--ctlab-brand);
+	border-color: var(--ctlab-brand);
+	color: #fff;
+}
+
+.wp-core-ui .ctlab .button-primary:not(:disabled):not(.disabled):hover,
+.wp-core-ui .ctlab .button-primary:not(:disabled):not(.disabled):focus {
+	background: var(--ctlab-brand-dark);
+	border-color: var(--ctlab-brand-dark);
+	color: #fff;
+}
+
+.wp-core-ui .ctlab .button-primary:not(:disabled):not(.disabled):focus {
+	box-shadow: inset 0 0 0 1px #fff, 0 0 0 2px var(--ctlab-brand);
+	outline: 2px solid transparent;
+}
+
+.wp-core-ui .ctlab .button-primary:not(:disabled):not(.disabled):active {
+	background: var(--ctlab-ink);
+	border-color: var(--ctlab-ink);
 }
 
 .ctlab .ctlab-panel[hidden] {
@@ -55,7 +109,7 @@
 	inline-size: 24px;
 	block-size: 24px;
 	border-radius: 50%;
-	background: #2271b1;
+	background: var(--ctlab-brand);
 	color: #fff;
 	font-size: 13px;
 }
@@ -237,14 +291,14 @@
 }
 
 .ctlab .ctlab-pill {
-	background: #f0f6fc;
-	color: #135e96;
-	border: 1px solid #72aee6;
+	background: var(--ctlab-tint);
+	color: var(--ctlab-brand-dark);
+	border: 1px solid var(--ctlab-brand);
 }
 
 .ctlab .ctlab-stock--in {
-	background: #edfaef;
-	color: #00450c;
+	background: var(--ctlab-tint);
+	color: var(--ctlab-brand-dark);
 }
 
 .ctlab .ctlab-stock--out {
@@ -324,14 +378,24 @@
 	cursor: pointer;
 }
 
+.ctlab .ctlab-card-option input[type="radio"]:checked {
+	background: var(--ctlab-brand);
+	border-color: var(--ctlab-brand);
+}
+
+/* The label's outline below is the focus ring, so the radio's own ring is not doubled. */
+.ctlab .ctlab-card-option input[type="radio"]:focus {
+	box-shadow: none;
+}
+
 .ctlab .ctlab-card-option input:checked + label {
-	border-color: #2271b1;
-	background: #f0f6fc;
-	box-shadow: 0 0 0 1px #2271b1;
+	border-color: var(--ctlab-brand);
+	background: var(--ctlab-tint);
+	box-shadow: 0 0 0 1px var(--ctlab-brand);
 }
 
 .ctlab .ctlab-card-option input:focus-visible + label {
-	outline: 2px solid #2271b1;
+	outline: 2px solid var(--ctlab-brand);
 	outline-offset: 2px;
 }
 
@@ -360,6 +424,7 @@
 	inline-size: 100%;
 	max-inline-size: 480px;
 	block-size: 18px;
+	accent-color: var(--ctlab-brand);
 }
 
 .ctlab .ctlab-confirm {
@@ -569,6 +634,57 @@
 
 .ctlab .ctlab-strip .ctlab-badge {
 	margin-inline-end: 4px;
+}
+
+/* Help tab: static cards with links. */
+
+.ctlab .ctlab-helptab {
+	max-inline-size: 960px;
+}
+
+.ctlab .ctlab-helptab__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.ctlab .ctlab-helptab__card {
+	padding-block: 12px;
+	padding-inline: 16px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.ctlab .ctlab-helptab__card[hidden] {
+	display: none;
+}
+
+.ctlab .ctlab-helptab__card--wide {
+	grid-column: 1 / -1;
+}
+
+.ctlab .ctlab-helptab__card h3 {
+	margin-block: 4px 8px;
+	color: var(--ctlab-ink);
+}
+
+.ctlab .ctlab-helptab__list {
+	margin-block: 8px;
+	margin-inline-start: 20px;
+	list-style: disc;
+}
+
+.ctlab .ctlab-helptab__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block: 12px 4px;
+}
+
+@media (max-width: 782px) {
+	.ctlab .ctlab-helptab__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 @media (max-width: 600px) {

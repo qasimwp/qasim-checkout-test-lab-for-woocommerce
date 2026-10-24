@@ -12,7 +12,12 @@ defined( 'ABSPATH' ) || exit;
  */
 class CTLab_Admin {
 
-	const SUPPORT_URL = 'https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/';
+	// Help tab links. Only shown as links; nothing is fetched from them.
+	const DOCS_URL      = 'https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/documentation/';
+	const FORUM_URL     = 'https://wordpress.org/support/plugin/checkout-test-lab-for-woocommerce/';
+	const DEVELOPER_URL = 'https://qasim-wordpress-developer.com/';
+	const CONTACT_URL   = 'https://qasim-wordpress-developer.com/contact/';
+	const LANDING_URL   = 'https://qasim-wordpress-developer.com/checkout-test-lab-for-woocommerce/';
 
 	/**
 	 * Hook suffix returned by add_submenu_page().
@@ -195,7 +200,11 @@ class CTLab_Admin {
 			'currency'      => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
 			'baseCountry'   => WC()->countries->get_base_country(),
 			'showHelpLink'  => (bool) $settings['show_help_link'],
-			'supportUrl'    => self::SUPPORT_URL,
+			'docsUrl'       => self::DOCS_URL,
+			'forumUrl'      => self::FORUM_URL,
+			'developerUrl'  => self::DEVELOPER_URL,
+			'contactUrl'    => self::CONTACT_URL,
+			'landingUrl'    => self::LANDING_URL,
 			'items'         => self::initial_items( $settings ),
 			'session'       => null === $session ? null : array(
 				'expires' => (int) $session['expires'],

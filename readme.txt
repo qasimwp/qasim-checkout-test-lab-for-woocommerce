@@ -23,6 +23,8 @@ Checkout Test Lab lets you test your WooCommerce checkout the way a customer use
 
 **Test orders.** Every test order is marked, listed in one place and can be deleted in one click. You can also remove them automatically.
 
+A Help tab links to the documentation and the support forum.
+
 = Safe by design =
 
 * The test payment method is available only to users who can manage WooCommerce, and only during a test they started. Customers and visitors never see it.
@@ -39,7 +41,7 @@ Preview does not test payment methods. It lists the payment methods that are swi
 
 Preview shows shipping prices before tax. Tax on shipping is added at checkout.
 
-An optional "Ask the developer" link can be hidden in the screen's options.
+The Help tab has optional developer links that can be hidden in More options.
 
 == Installation ==
 

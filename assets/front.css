@@ -2,24 +2,119 @@
 
 .ctlab-notice,
 .ctlab-card {
+	box-sizing: border-box;
 	margin-block: 0 1.5em;
-	padding-block: 0.75em;
-	padding-inline: 1em;
-	border: 1px solid #dba617;
-	border-inline-start-width: 4px;
-	background: #fcf9e8;
-	color: #1d2327;
-	font-size: 0.95em;
+	border-radius: 12px;
 	line-height: 1.5;
 }
 
-.ctlab-notice__end {
+/* Checkout notice: dark teal card, mint accent edge, End test button at the end. */
+
+.ctlab-notice {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding-block: 16px;
+	padding-inline: 20px;
+	border: 0;
+	border-inline-start: 4px solid #5eead4;
+	background: #0b2a2e;
+	color: #fff;
+	font-size: 1rem;
+}
+
+.ctlab-notice__icon {
+	flex: none;
+	color: #5eead4;
+}
+
+.ctlab-notice__body {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.ctlab-notice__pill {
+	display: inline-block;
+	margin-block-end: 4px;
+	padding-block: 2px;
+	padding-inline: 10px;
+	border-radius: 999px;
+	background: #5eead4;
+	color: #0b2a2e;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.5;
+}
+
+.ctlab-notice__main {
+	display: block;
+	color: #fff;
+	font-size: 1.0625rem;
 	font-weight: 600;
 }
 
+.ctlab-notice__detail {
+	display: block;
+	color: #ccfbf1;
+	font-size: 0.9375rem;
+}
+
+/* Element plus class, so theme link rules such as ".ast-single-post .entry-content a" do not win. */
+div.ctlab-notice a.ctlab-notice__end {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-block-size: 40px;
+	padding-block: 8px;
+	padding-inline: 18px;
+	border: 0;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: none;
+	color: #0b2a2e;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+}
+
+div.ctlab-notice a.ctlab-notice__end:hover {
+	background: #e6f4f2;
+	color: #0b2a2e;
+	text-decoration: underline;
+}
+
+div.ctlab-notice a.ctlab-notice__end:focus-visible {
+	outline: 2px solid #5eead4;
+	outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+	.ctlab-notice {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	div.ctlab-notice a.ctlab-notice__end {
+		align-self: stretch;
+		inline-size: 100%;
+	}
+}
+
+/* Result card on the order-received page. */
+
 .ctlab-card {
-	border-color: #2271b1;
-	background: #f0f6fc;
+	padding-block: 16px;
+	padding-inline: 20px;
+	border: 1px solid #0f766e;
+	border-inline-start-width: 4px;
+	background: #e6f4f2;
+	color: #0b2a2e;
+	font-size: 0.95em;
 }
 
 .ctlab-card p {
@@ -31,6 +126,7 @@
 }
 
 .ctlab-card__title {
+	color: #0b2a2e;
 	font-weight: 600;
 	font-size: 1.1em;
 }
@@ -43,4 +139,18 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5em 1em;
+}
+
+.ctlab-card .ctlab-card__link {
+	color: #0b5e57;
+	text-decoration: underline;
+}
+
+.ctlab-card .ctlab-card__link:hover {
+	color: #0b2a2e;
+}
+
+.ctlab-card .ctlab-card__link:focus-visible {
+	outline: 2px solid #0f766e;
+	outline-offset: 2px;
 }

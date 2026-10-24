@@ -1,5 +1,5 @@
 /**
- * Checkout Test Lab admin screen: Test checkout, Checkout check and Test orders tabs.
+ * Checkout Test Lab admin screen: Test checkout, Checkout check, Test orders and Help tabs.
  * Vanilla JavaScript; all dynamic text goes in through textContent.
  */
 ( function () {
@@ -173,7 +173,8 @@
 	var TABS = [
 		{ id: 'run', label: __( 'Test checkout', 'checkout-test-lab-for-woocommerce' ) },
 		{ id: 'check', label: __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) },
-		{ id: 'orders', label: __( 'Test orders', 'checkout-test-lab-for-woocommerce' ) }
+		{ id: 'orders', label: __( 'Test orders', 'checkout-test-lab-for-woocommerce' ) },
+		{ id: 'help', label: __( 'Help', 'checkout-test-lab-for-woocommerce' ) }
 	];
 	var tabLinks = {};
 	var panels = {};
@@ -709,9 +710,10 @@
 				saveSettings( { send_emails: checked } );
 			} ),
 			field( 'ctlab-auto-remove-run', __( 'Remove test orders after', 'checkout-test-lab-for-woocommerce' ), autoRemoveSelect( 'ctlab-auto-remove-run' ) ),
-			checkbox( 'ctlab-help-link', __( 'Show the Ask the developer link', 'checkout-test-lab-for-woocommerce' ), state.showHelpLink, function ( checked ) {
+			checkbox( 'ctlab-help-link', __( 'Show developer links', 'checkout-test-lab-for-woocommerce' ), state.showHelpLink, function ( checked ) {
 				state.showHelpLink = checked;
 				drawFooter();
+				developerCard.hidden = ! checked;
 				saveSettings( { show_help_link: checked } );
 			} )
 		] );
@@ -1317,6 +1319,79 @@
 		return el( 'div', {}, [ ordersBody ] );
 	}
 
+	/* ======================= Tab 4: Help ======================= */
+
+	// Static links only: nothing is fetched or saved here.
+	var developerCard;
+
+	function externalLink( href, text, className ) {
+		var attrs = { href: href, target: '_blank', rel: 'noopener noreferrer' };
+		if ( className ) {
+			attrs.className = className;
+		}
+		return el( 'a', attrs, [
+			text,
+			el( 'span', { className: 'screen-reader-text', text: ' ' + __( '(opens in a new tab)', 'checkout-test-lab-for-woocommerce' ) } )
+		] );
+	}
+
+	function helpCard( title, children, extraClass ) {
+		return el( 'section', { className: 'ctlab-helptab__card' + ( extraClass ? ' ' + extraClass : '' ) }, [
+			el( 'h3', { text: title } )
+		].concat( children ) );
+	}
+
+	function helpButtons( links ) {
+		return el( 'p', { className: 'ctlab-helptab__actions' }, links );
+	}
+
+	function helpPanel() {
+		var sections = [
+			[ 'quick-start', __( 'Quick start', 'checkout-test-lab-for-woocommerce' ) ],
+			[ 'test-checkout', __( 'Test checkout', 'checkout-test-lab-for-woocommerce' ) ],
+			[ 'preview', __( 'Preview', 'checkout-test-lab-for-woocommerce' ) ],
+			[ 'checkout-check', __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) ],
+			[ 'troubleshooting', __( 'Troubleshooting', 'checkout-test-lab-for-woocommerce' ) ]
+		];
+
+		var docsCard = helpCard( __( 'Documentation', 'checkout-test-lab-for-woocommerce' ), [
+			el( 'p', { text: __( 'Step-by-step guides with screenshots.', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'ul', { className: 'ctlab-helptab__list' }, sections.map( function ( section ) {
+				return el( 'li', {}, [ externalLink( data.docsUrl + '#' + section[ 0 ], section[ 1 ] ) ] );
+			} ) ),
+			helpButtons( [ externalLink( data.docsUrl, __( 'Read the documentation', 'checkout-test-lab-for-woocommerce' ), 'button button-primary' ) ] )
+		] );
+
+		var supportCard = helpCard( __( 'Get help', 'checkout-test-lab-for-woocommerce' ), [
+			el( 'p', { text: __( 'Stuck? Check the troubleshooting guide first. If that does not solve it, ask in the support forum and include the text from Preview > Copy report.', 'checkout-test-lab-for-woocommerce' ) } ),
+			helpButtons( [
+				externalLink( data.forumUrl, __( 'Open the support forum', 'checkout-test-lab-for-woocommerce' ), 'button button-primary' ),
+				externalLink( data.contactUrl, __( 'Contact the developer', 'checkout-test-lab-for-woocommerce' ), 'button' )
+			] )
+		] );
+
+		/* translators: %s: developer name. */
+		developerCard = helpCard( sprintf( __( 'Built by %s', 'checkout-test-lab-for-woocommerce' ), 'Muhammad Qasim' ), [
+			el( 'p', { text: __( 'Checkout Test Lab is free and made by a WordPress and WooCommerce developer. Available for custom work:', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'ul', { className: 'ctlab-helptab__list' }, [
+				el( 'li', { text: __( 'Custom WordPress plugins', 'checkout-test-lab-for-woocommerce' ) } ),
+				el( 'li', { text: __( 'WooCommerce customisation and integrations', 'checkout-test-lab-for-woocommerce' ) } ),
+				el( 'li', { text: __( 'Bug fixes, performance and troubleshooting', 'checkout-test-lab-for-woocommerce' ) } )
+			] ),
+			helpButtons( [
+				externalLink( data.developerUrl, __( 'Visit the developer website', 'checkout-test-lab-for-woocommerce' ), 'button' ),
+				externalLink( data.landingUrl, __( 'Plugin page', 'checkout-test-lab-for-woocommerce' ), 'button' )
+			] )
+		], 'ctlab-helptab__card--wide' );
+		developerCard.hidden = ! state.showHelpLink;
+
+		return el( 'div', { className: 'ctlab-helptab' }, [
+			el( 'h2', { text: __( 'Help and documentation', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'p', { text: __( 'Everything you need to use Checkout Test Lab.', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'div', { className: 'ctlab-helptab__grid' }, [ docsCard, supportCard, developerCard ] )
+		] );
+	}
+
 	/* ======================= Footer and screen ======================= */
 
 	var footerHolder = el( 'div', { className: 'ctlab-footer' } );
@@ -1327,7 +1402,7 @@
 			return;
 		}
 		replaceContent( footerHolder, [ el( 'p', {}, [
-			el( 'a', { href: data.supportUrl, target: '_blank', rel: 'noopener noreferrer', text: __( 'Stuck? Ask the developer', 'checkout-test-lab-for-woocommerce' ) } )
+			el( 'a', { href: '#help', text: __( 'Stuck? Ask the developer', 'checkout-test-lab-for-woocommerce' ) } )
 		] ) ] );
 	}
 
@@ -1353,9 +1428,11 @@
 		panels.run = el( 'div', { className: 'ctlab-panel', id: 'ctlab-panel-run' }, [ runPanel() ] );
 		panels.check = el( 'div', { className: 'ctlab-panel', id: 'ctlab-panel-check' }, [ checkPanel() ] );
 		panels.orders = el( 'div', { className: 'ctlab-panel', id: 'ctlab-panel-orders' }, [ ordersPanel() ] );
+		panels.help = el( 'div', { className: 'ctlab-panel', id: 'ctlab-panel-help' }, [ helpPanel() ] );
 		app.appendChild( panels.run );
 		app.appendChild( panels.check );
 		app.appendChild( panels.orders );
+		app.appendChild( panels.help );
 
 		drawFooter();
 		app.appendChild( footerHolder );
