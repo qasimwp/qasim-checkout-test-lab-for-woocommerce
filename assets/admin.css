@@ -184,9 +184,11 @@
 	align-items: center;
 	gap: 6px 8px;
 }
-section.ctlab-step[aria-labelledby="ctlab-step-2"] label {
-    min-inline-size: 6em;
+
+.ctlab .ctlab-step[aria-labelledby="ctlab-step-2"] label {
+	min-inline-size: 6em;
 }
+
 .ctlab .ctlab-field label {
 	min-inline-size: 6em;
 	font-weight: 600;

@@ -1192,8 +1192,13 @@
 		replaceContent( ordersBody, children );
 	}
 
+	// The order status each result normally ends in, when its name differs from the result's own label.
+	var NORMAL_STATUS = {
+		failed: __( 'Failed', 'checkout-test-lab-for-woocommerce' )
+	};
+
 	/**
-	 * The chosen result, plus the real order status only when it is different
+	 * The chosen result, plus the real order status only when it is not the normal outcome of that result
 	 * (for example a download-only order that WooCommerce completes).
 	 *
 	 * @param {Object} order Order row.
@@ -1203,7 +1208,11 @@
 		if ( ! order.result ) {
 			return order.status;
 		}
-		if ( order.result.toLocaleLowerCase() === order.status.toLocaleLowerCase() ) {
+		var chosen = data.results.filter( function ( result ) {
+			return result.label.toLocaleLowerCase() === order.result.toLocaleLowerCase();
+		} )[ 0 ];
+		var normal = ( chosen && NORMAL_STATUS[ chosen.slug ] ) || order.result;
+		if ( normal.toLocaleLowerCase() === order.status.toLocaleLowerCase() ) {
 			return order.result;
 		}
 		/* translators: 1: result chosen for the test, 2: order status name. */
