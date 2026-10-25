@@ -1192,6 +1192,24 @@
 		replaceContent( ordersBody, children );
 	}
 
+	/**
+	 * The chosen result, plus the real order status only when it is different
+	 * (for example a download-only order that WooCommerce completes).
+	 *
+	 * @param {Object} order Order row.
+	 * @return {string} Text.
+	 */
+	function resultText( order ) {
+		if ( ! order.result ) {
+			return order.status;
+		}
+		if ( order.result.toLocaleLowerCase() === order.status.toLocaleLowerCase() ) {
+			return order.result;
+		}
+		/* translators: 1: result chosen for the test, 2: order status name. */
+		return sprintf( __( '%1$s (order status: %2$s)', 'checkout-test-lab-for-woocommerce' ), order.result, order.status );
+	}
+
 	function ordersTable() {
 		var head = [
 			__( 'Order', 'checkout-test-lab-for-woocommerce' ),
@@ -1208,7 +1226,7 @@
 				return el( 'tr', {}, [
 					el( 'td', { 'data-colname': head[ 0 ] }, [ el( 'a', { href: order.edit_url, text: '#' + order.number } ) ] ),
 					el( 'td', { 'data-colname': head[ 1 ], text: order.date } ),
-					el( 'td', { 'data-colname': head[ 2 ], text: order.result ? order.result + ' (' + order.status + ')' : order.status } ),
+					el( 'td', { 'data-colname': head[ 2 ], text: resultText( order ) } ),
 					el( 'td', { 'data-colname': head[ 3 ], text: order.total_text } ),
 					el( 'td', { 'data-colname': head[ 4 ], text: order.shipping_text || '–' } )
 				] );

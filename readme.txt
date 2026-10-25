@@ -91,7 +91,7 @@ Page caching can interfere if the cart and checkout pages are cached (the Checko
 3. The test result card on the order confirmation page.
 4. Checkout check: a verdict and plain-English fixes.
 5. Test orders with one-click cleanup.
-6. The test-mode bar at checkout.
+6. The test-mode notice at checkout.
 
 == Changelog ==
 

@@ -130,15 +130,17 @@ class CTLab_Results {
 			__( 'Checkout Test Lab: result %s applied.', 'checkout-test-lab-for-woocommerce' ),
 			self::label( $slug )
 		);
+		// update_status() adds "Order status changed from X to Y.", which already names the result.
+		$status_note = __( 'Checkout Test Lab: test result applied.', 'checkout-test-lab-for-woocommerce' );
 
 		switch ( $slug ) {
 			case 'completed':
 				$order->payment_complete();
-				$order->update_status( 'completed', $note );
+				$order->update_status( 'completed', $status_note );
 				return true;
 
 			case 'on-hold':
-				$order->update_status( 'on-hold', $note );
+				$order->update_status( 'on-hold', $status_note );
 				return true;
 
 			case 'pending':
@@ -146,11 +148,11 @@ class CTLab_Results {
 				return true;
 
 			case 'failed':
-				$order->update_status( 'failed', $note );
+				$order->update_status( 'failed', $status_note );
 				return false;
 
 			case 'cancelled':
-				$order->update_status( 'cancelled', $note );
+				$order->update_status( 'cancelled', $status_note );
 				return true;
 
 			case 'refunded':
