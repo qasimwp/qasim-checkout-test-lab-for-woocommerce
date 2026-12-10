@@ -168,7 +168,7 @@ class CTLab_Start {
 	 */
 	public static function handle_end() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'Only store managers can do this.', 'checkout-test-lab-for-woocommerce' ), 403 );
+			wp_die( esc_html__( 'Only store managers can do this.', 'qasim-checkout-test-lab-for-woocommerce' ), 403 );
 		}
 		check_admin_referer( 'ctlab_end' );
 
@@ -186,7 +186,7 @@ class CTLab_Start {
 	 */
 	public static function handle_delete_order() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_die( esc_html__( 'Only store managers can do this.', 'checkout-test-lab-for-woocommerce' ), 403 );
+			wp_die( esc_html__( 'Only store managers can do this.', 'qasim-checkout-test-lab-for-woocommerce' ), 403 );
 		}
 		$order_id = isset( $_GET['order_id'] ) ? absint( $_GET['order_id'] ) : 0;
 		check_admin_referer( 'ctlab_delete_order_' . $order_id );

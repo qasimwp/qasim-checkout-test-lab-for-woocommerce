@@ -100,7 +100,7 @@ class CTLab_Preview {
 			$problem       = self::coupon_problem( $coupon_object, array_sum( wp_list_pluck( $lines, 'price' ) ) );
 			if ( '' !== $problem ) {
 				/* translators: 1: coupon code, 2: reason. */
-				$notes[]       = sprintf( __( 'Coupon "%1$s" was not used: %2$s', 'checkout-test-lab-for-woocommerce' ), $coupon, $problem );
+				$notes[]       = sprintf( __( 'Coupon "%1$s" was not used: %2$s', 'qasim-checkout-test-lab-for-woocommerce' ), $coupon, $problem );
 				$coupon_object = null;
 			} else {
 				$calculator = new WC_Discounts();
@@ -108,7 +108,7 @@ class CTLab_Preview {
 				$applied = $calculator->apply_coupon( $coupon_object, false );
 				if ( is_wp_error( $applied ) ) {
 					/* translators: 1: coupon code, 2: reason. */
-					$notes[]       = sprintf( __( 'Coupon "%1$s" was not used: %2$s', 'checkout-test-lab-for-woocommerce' ), $coupon, wp_strip_all_tags( $applied->get_error_message() ) );
+					$notes[]       = sprintf( __( 'Coupon "%1$s" was not used: %2$s', 'qasim-checkout-test-lab-for-woocommerce' ), $coupon, wp_strip_all_tags( $applied->get_error_message() ) );
 					$coupon_object = null;
 				} else {
 					$discounts = $calculator->get_discounts_by_item();
@@ -219,20 +219,20 @@ class CTLab_Preview {
 	 */
 	private static function coupon_problem( WC_Coupon $coupon, $subtotal ) {
 		if ( ! $coupon->get_id() || 'publish' !== $coupon->get_status() ) {
-			return __( 'it does not exist.', 'checkout-test-lab-for-woocommerce' );
+			return __( 'it does not exist.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		$expires = $coupon->get_date_expires();
 		if ( $expires && $expires->getTimestamp() < time() ) {
-			return __( 'it has expired.', 'checkout-test-lab-for-woocommerce' );
+			return __( 'it has expired.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		if ( $coupon->get_usage_limit() > 0 && $coupon->get_usage_count() >= $coupon->get_usage_limit() ) {
-			return __( 'it has been used up.', 'checkout-test-lab-for-woocommerce' );
+			return __( 'it has been used up.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		if ( (float) $coupon->get_minimum_amount() > 0 && $subtotal < (float) $coupon->get_minimum_amount() ) {
-			return __( 'the cart is below its minimum spend.', 'checkout-test-lab-for-woocommerce' );
+			return __( 'the cart is below its minimum spend.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		if ( (float) $coupon->get_maximum_amount() > 0 && $subtotal > (float) $coupon->get_maximum_amount() ) {
-			return __( 'the cart is above its maximum spend.', 'checkout-test-lab-for-woocommerce' );
+			return __( 'the cart is above its maximum spend.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		return '';
 	}
@@ -291,7 +291,7 @@ class CTLab_Preview {
 		$item_texts = array();
 		foreach ( $context['lines'] as $line ) {
 			/* translators: 1: product name, 2: quantity. */
-			$item_texts[] = sprintf( __( '%1$s × %2$d', 'checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $line['product']->get_name() ), $line['quantity'] );
+			$item_texts[] = sprintf( __( '%1$s × %2$d', 'qasim-checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $line['product']->get_name() ), $line['quantity'] );
 		}
 
 		$shipping_cost = 0.0;

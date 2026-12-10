@@ -1,4 +1,4 @@
-=== Checkout Test Lab for WooCommerce ===
+=== Qasim Checkout Test Lab for WooCommerce ===
 Contributors: qasimwp
 Tags: woocommerce, test order, checkout, payment gateway, shipping
 Requires at least: 6.5
@@ -23,7 +23,7 @@ Checkout Test Lab lets you test your WooCommerce checkout the way a customer use
 
 **Test orders.** Every test order is marked, listed in one place and can be deleted in one click. You can also remove them automatically.
 
-A Help tab links to the documentation and the support forum.
+A Help tab links to the plugin's page on WordPress.org and the support forum.
 
 = Safe by design =
 
@@ -46,7 +46,7 @@ The Help tab has optional developer links that can be hidden in More options.
 == Installation ==
 
 1. Install and activate WooCommerce.
-2. Install and activate Checkout Test Lab for WooCommerce.
+2. Install and activate Qasim Checkout Test Lab for WooCommerce.
 3. Go to WooCommerce > Test Lab and press Start test checkout.
 
 == Frequently Asked Questions ==

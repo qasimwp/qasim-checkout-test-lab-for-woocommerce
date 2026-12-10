@@ -8,7 +8,7 @@
  * Run from the plugin folder, after unzipping the ZIP into wp-content\plugins\<folder>:
  *   D:\xampp\php\php.exe tests\clean-copy-check.php <folder>
  * where <folder> is the copy's path under wp-content\plugins, for example
- *   ctlab-clean-copy\checkout-test-lab-for-woocommerce
+ *   ctlab-clean-copy\qasim-checkout-test-lab-for-woocommerce
  *
  * The active plugins option is filtered in memory only; nothing is activated or deactivated.
  *
@@ -21,7 +21,7 @@ if ( 'cli' !== PHP_SAPI || empty( $argv[1] ) ) {
 
 $ctlab_copy_slug = trim( str_replace( '\\', '/', $argv[1] ), '/' );
 $ctlab_copy_dir  = str_replace( '\\', '/', dirname( __DIR__, 2 ) ) . '/' . $ctlab_copy_slug . '/';
-if ( ! is_file( $ctlab_copy_dir . 'checkout-test-lab-for-woocommerce.php' ) ) {
+if ( ! is_file( $ctlab_copy_dir . 'qasim-checkout-test-lab-for-woocommerce.php' ) ) {
 	exit( "No plugin main file in {$ctlab_copy_dir}\n" );
 }
 
@@ -40,8 +40,8 @@ set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_
 $GLOBALS['wp_filter']['option_active_plugins'][10][] = array(
 	'function'      => static function ( $plugins ) use ( $ctlab_copy_slug ) {
 		foreach ( (array) $plugins as $i => $plugin ) {
-			if ( 'checkout-test-lab-for-woocommerce/checkout-test-lab-for-woocommerce.php' === $plugin ) {
-				$plugins[ $i ] = $ctlab_copy_slug . '/checkout-test-lab-for-woocommerce.php';
+			if ( 'qasim-checkout-test-lab-for-woocommerce/qasim-checkout-test-lab-for-woocommerce.php' === $plugin ) {
+				$plugins[ $i ] = $ctlab_copy_slug . '/qasim-checkout-test-lab-for-woocommerce.php';
 			}
 		}
 		return $plugins;

@@ -21,8 +21,8 @@
 		return s;
 	};
 
-	var title = decode( data.title || i18n.__( 'Test payment (no money moves)', 'checkout-test-lab-for-woocommerce' ) );
-	var description = decode( data.description || i18n.__( 'No real payment is taken. The result you chose will be applied.', 'checkout-test-lab-for-woocommerce' ) );
+	var title = decode( data.title || i18n.__( 'Test payment (no money moves)', 'qasim-checkout-test-lab-for-woocommerce' ) );
+	var description = decode( data.description || i18n.__( 'No real payment is taken. The result you chose will be applied.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 
 	var Content = function () {
 		return element.createElement( 'p', { className: 'ctlab-gateway-description' }, description );

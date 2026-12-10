@@ -35,12 +35,12 @@ if ( file_exists( $ctlab_mu_file ) ) {
 
 $ctlab_probe = <<<'PHP'
 <?php
-// TEMPORARY probe written by checkout-test-lab-for-woocommerce/tests/performance-check.php. Safe to delete.
+// TEMPORARY probe written by qasim-checkout-test-lab-for-woocommerce/tests/performance-check.php. Safe to delete.
 if ( empty( $_SERVER['HTTP_X_CTLAB_PROBE'] ) ) {
 	return;
 }
 $GLOBALS['ctlab_probe'] = array( 'queries' => 0, 'all' => 0, 'sample' => array(), 'http' => array() );
-$GLOBALS['ctlab_probe_dir'] = wp_normalize_path( WP_PLUGIN_DIR . '/checkout-test-lab-for-woocommerce/' );
+$GLOBALS['ctlab_probe_dir'] = wp_normalize_path( WP_PLUGIN_DIR . '/qasim-checkout-test-lab-for-woocommerce/' );
 function ctlab_probe_from_plugin() {
 	foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) {
 		if ( isset( $frame['file'] ) && 0 === strpos( wp_normalize_path( $frame['file'] ), $GLOBALS['ctlab_probe_dir'] ) ) {
@@ -72,7 +72,7 @@ add_action( 'shutdown', function () {
 	foreach ( array( wp_scripts(), wp_styles() ) as $deps ) {
 		foreach ( array_merge( (array) $deps->done, (array) $deps->queue ) as $handle ) {
 			$src = isset( $deps->registered[ $handle ] ) ? (string) $deps->registered[ $handle ]->src : '';
-			if ( 0 === strpos( $handle, 'ctlab' ) || false !== strpos( $src, 'checkout-test-lab-for-woocommerce' ) ) {
+			if ( 0 === strpos( $handle, 'ctlab' ) || false !== strpos( $src, 'qasim-checkout-test-lab-for-woocommerce' ) ) {
 				$assets[ $handle ] = true;
 			}
 		}
@@ -166,7 +166,7 @@ try {
 			$r       = ctlab_perf_fetch( $ctlab_url, $ctlab_login );
 			// The temporary customer's own login name (ctlab_tmp_...) can be printed by the theme; it is not plugin output.
 			$ctlab_html = $ctlab_login ? str_ireplace( get_userdata( $ctlab_customer )->user_login, '[temp customer]', $r['html'] ) : $r['html'];
-			$in_html    = preg_match_all( '/.{0,60}(?:ctlab|checkout-test-lab-for-woocommerce).{0,60}/i', $ctlab_html, $ctlab_hits );
+			$in_html    = preg_match_all( '/.{0,60}(?:ctlab|qasim-checkout-test-lab-for-woocommerce).{0,60}/i', $ctlab_html, $ctlab_hits );
 			if ( $in_html ) {
 				$r['log']['sample'] = array_merge( isset( $r['log']['sample'] ) ? $r['log']['sample'] : array(), array_map( 'trim', $ctlab_hits[0] ) );
 			}

@@ -1,5 +1,5 @@
 {
-	"name": "ctlab/checkout-test-lab-for-woocommerce",
+	"name": "ctlab/qasim-checkout-test-lab-for-woocommerce",
 	"description": "Dev tools only (coding standards). Not shipped in the plugin ZIP.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

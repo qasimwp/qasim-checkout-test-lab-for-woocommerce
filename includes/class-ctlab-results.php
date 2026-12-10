@@ -21,45 +21,45 @@ class CTLab_Results {
 		return array(
 			array(
 				'slug'  => 'processing',
-				'label' => __( 'Processing', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Processing', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'works',
-				'help'  => __( 'Paid, and waiting for you to send it. The most common result.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Paid, and waiting for you to send it. The most common result.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'completed',
-				'label' => __( 'Completed', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Completed', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'works',
-				'help'  => __( 'Paid and sent. Use this to test the "order complete" email.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Paid and sent. Use this to test the "order complete" email.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'on-hold',
-				'label' => __( 'On hold', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'On hold', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'waits',
-				'help'  => __( 'Waiting for payment, like a bank transfer.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Waiting for payment, like a bank transfer.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'pending',
-				'label' => __( 'Pending payment', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Pending payment', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'waits',
-				'help'  => __( 'The order is saved but not paid, like a customer who left during payment.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'The order is saved but not paid, like a customer who left during payment.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'failed',
-				'label' => __( 'Fails', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Fails', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'fails',
-				'help'  => __( 'The payment is refused and the customer sees an error.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'The payment is refused and the customer sees an error.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'cancelled',
-				'label' => __( 'Cancelled', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Cancelled', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'fails',
-				'help'  => __( 'The order is cancelled straight away.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'The order is cancelled straight away.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 			array(
 				'slug'  => 'refunded',
-				'label' => __( 'Refunded', 'checkout-test-lab-for-woocommerce' ),
+				'label' => __( 'Refunded', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'group' => 'fails',
-				'help'  => __( 'Paid, then fully refunded. Use this to test refund emails.', 'checkout-test-lab-for-woocommerce' ),
+				'help'  => __( 'Paid, then fully refunded. Use this to test refund emails.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			),
 		);
 	}
@@ -71,9 +71,9 @@ class CTLab_Results {
 	 */
 	public static function groups() {
 		return array(
-			'works' => __( 'Payment works', 'checkout-test-lab-for-woocommerce' ),
-			'waits' => __( 'Payment waits', 'checkout-test-lab-for-woocommerce' ),
-			'fails' => __( 'Payment does not work', 'checkout-test-lab-for-woocommerce' ),
+			'works' => __( 'Payment works', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'waits' => __( 'Payment waits', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'fails' => __( 'Payment does not work', 'qasim-checkout-test-lab-for-woocommerce' ),
 		);
 	}
 
@@ -127,11 +127,11 @@ class CTLab_Results {
 
 		$note = sprintf(
 			/* translators: %s: result name, for example "Processing". */
-			__( 'Checkout Test Lab: result %s applied.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Checkout Test Lab: result %s applied.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			self::label( $slug )
 		);
 		// update_status() adds "Order status changed from X to Y.", which already names the result.
-		$status_note = __( 'Checkout Test Lab: test result applied.', 'checkout-test-lab-for-woocommerce' );
+		$status_note = __( 'Checkout Test Lab: test result applied.', 'qasim-checkout-test-lab-for-woocommerce' );
 
 		switch ( $slug ) {
 			case 'completed':
@@ -160,7 +160,7 @@ class CTLab_Results {
 				$refund = wc_create_refund(
 					array(
 						'amount'         => $order->get_remaining_refund_amount(),
-						'reason'         => __( 'Checkout Test Lab: test refund.', 'checkout-test-lab-for-woocommerce' ),
+						'reason'         => __( 'Checkout Test Lab: test refund.', 'qasim-checkout-test-lab-for-woocommerce' ),
 						'order_id'       => $order->get_id(),
 						'refund_payment' => false,
 						'restock_items'  => false,
@@ -170,7 +170,7 @@ class CTLab_Results {
 					$order->add_order_note(
 						sprintf(
 							/* translators: %s: error message from WooCommerce. */
-							__( 'Checkout Test Lab: the test refund failed: %s', 'checkout-test-lab-for-woocommerce' ),
+							__( 'Checkout Test Lab: the test refund failed: %s', 'qasim-checkout-test-lab-for-woocommerce' ),
 							$refund->get_error_message()
 						)
 					);

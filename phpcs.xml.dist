@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="Checkout Test Lab for WooCommerce">
+<ruleset name="Qasim Checkout Test Lab for WooCommerce">
 	<description>WordPress Coding Standards for the shipped plugin code. Dev only; not in the ZIP.</description>
 
-	<file>./checkout-test-lab-for-woocommerce.php</file>
+	<file>./qasim-checkout-test-lab-for-woocommerce.php</file>
 	<file>./uninstall.php</file>
 	<file>./includes</file>
 
@@ -18,7 +18,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="checkout-test-lab-for-woocommerce"/>
+				<element value="qasim-checkout-test-lab-for-woocommerce"/>
 			</property>
 		</properties>
 	</rule>

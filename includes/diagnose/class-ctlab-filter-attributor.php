@@ -44,7 +44,7 @@ class CTLab_Filter_Attributor {
 	 * @return string
 	 */
 	private static function source_of( $callback ) {
-		$unknown = __( 'unknown code', 'checkout-test-lab-for-woocommerce' );
+		$unknown = __( 'unknown code', 'qasim-checkout-test-lab-for-woocommerce' );
 		try {
 			if ( $callback instanceof Closure ) {
 				return $unknown;

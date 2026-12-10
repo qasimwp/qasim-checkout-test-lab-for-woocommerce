@@ -17,7 +17,7 @@
 	var __ = i18n.__;
 	var _n = i18n._n;
 	var sprintf = i18n.sprintf;
-	var GENERIC_ERROR = __( 'That did not work. Reload the page and try again.', 'checkout-test-lab-for-woocommerce' );
+	var GENERIC_ERROR = __( 'That did not work. Reload the page and try again.', 'qasim-checkout-test-lab-for-woocommerce' );
 	var MAX_ITEMS = 20;
 	var lastRun = data.settings.last_run || {};
 
@@ -114,7 +114,7 @@
 
 	function saveSettings( changes ) {
 		return apiFetch( { path: '/ctlab/v1/settings', method: 'POST', data: changes } ).then( function ( saved ) {
-			announce( __( 'Saved.', 'checkout-test-lab-for-woocommerce' ) );
+			announce( __( 'Saved.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 			return saved;
 		} ).catch( function ( error ) {
 			announce( errorMessage( error ) );
@@ -141,23 +141,23 @@
 	/* ---------- Notices from redirects ---------- */
 
 	var NOTICES = {
-		link_used: [ 'warning', __( 'That test link was already used. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		link_expired: [ 'warning', __( 'That test link has expired. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		link_invalid: [ 'error', __( 'That test link does not work. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		link_no_session: [ 'warning', __( 'That test has ended. Start a new test below.', 'checkout-test-lab-for-woocommerce' ) ],
-		start_failed: [ 'error', __( 'The test could not start because the cart did not load. Reload the page and try again.', 'checkout-test-lab-for-woocommerce' ) ],
-		ended: [ 'success', __( 'Test ended.', 'checkout-test-lab-for-woocommerce' ) ],
-		order_deleted: [ 'success', __( 'Test order deleted.', 'checkout-test-lab-for-woocommerce' ) ],
-		not_test_order: [ 'error', __( 'That order is not a test order, so it was not deleted.', 'checkout-test-lab-for-woocommerce' ) ]
+		link_used: [ 'warning', __( 'That test link was already used. Start a new test below.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		link_expired: [ 'warning', __( 'That test link has expired. Start a new test below.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		link_invalid: [ 'error', __( 'That test link does not work. Start a new test below.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		link_no_session: [ 'warning', __( 'That test has ended. Start a new test below.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		start_failed: [ 'error', __( 'The test could not start because the cart did not load. Reload the page and try again.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		ended: [ 'success', __( 'Test ended.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		order_deleted: [ 'success', __( 'Test order deleted.', 'qasim-checkout-test-lab-for-woocommerce' ) ],
+		not_test_order: [ 'error', __( 'That order is not a test order, so it was not deleted.', 'qasim-checkout-test-lab-for-woocommerce' ) ]
 	};
 
 	/* ---------- Status words (an icon and a word, never colour alone) ---------- */
 
 	var STATUS = {
-		fail: { icon: '✕', label: __( 'Fail', 'checkout-test-lab-for-woocommerce' ) },
-		warn: { icon: '!', label: __( 'Warning', 'checkout-test-lab-for-woocommerce' ) },
-		info: { icon: 'i', label: __( 'Info', 'checkout-test-lab-for-woocommerce' ) },
-		pass: { icon: '✓', label: __( 'OK', 'checkout-test-lab-for-woocommerce' ) }
+		fail: { icon: '✕', label: __( 'Fail', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		warn: { icon: '!', label: __( 'Warning', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		info: { icon: 'i', label: __( 'Info', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		pass: { icon: '✓', label: __( 'OK', 'qasim-checkout-test-lab-for-woocommerce' ) }
 	};
 
 	function badge( status ) {
@@ -171,10 +171,10 @@
 	/* ---------- Tabs ---------- */
 
 	var TABS = [
-		{ id: 'run', label: __( 'Test checkout', 'checkout-test-lab-for-woocommerce' ) },
-		{ id: 'check', label: __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) },
-		{ id: 'orders', label: __( 'Test orders', 'checkout-test-lab-for-woocommerce' ) },
-		{ id: 'help', label: __( 'Help', 'checkout-test-lab-for-woocommerce' ) }
+		{ id: 'run', label: __( 'Test checkout', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		{ id: 'check', label: __( 'Checkout check', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		{ id: 'orders', label: __( 'Test orders', 'qasim-checkout-test-lab-for-woocommerce' ) },
+		{ id: 'help', label: __( 'Help', 'qasim-checkout-test-lab-for-woocommerce' ) }
 	];
 	var tabLinks = {};
 	var panels = {};
@@ -217,7 +217,7 @@
 		var dismiss = el( 'button', {
 			type: 'button',
 			className: 'button-link',
-			text: __( 'Hide these tips', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Hide these tips', 'qasim-checkout-test-lab-for-woocommerce' ),
 			onClick: function () {
 				data.firstRun = false;
 				panel.parentNode.removeChild( panel );
@@ -226,9 +226,9 @@
 		} );
 		replaceContent( panel, [
 			el( 'ol', {}, [
-				el( 'li', { text: __( 'Pick what to buy and who is buying.', 'checkout-test-lab-for-woocommerce' ) } ),
-				el( 'li', { text: __( 'Choose what the payment should do.', 'checkout-test-lab-for-woocommerce' ) } ),
-				el( 'li', { text: __( 'Press Start, or Preview first.', 'checkout-test-lab-for-woocommerce' ) } )
+				el( 'li', { text: __( 'Pick what to buy and who is buying.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+				el( 'li', { text: __( 'Choose what the payment should do.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+				el( 'li', { text: __( 'Press Start, or Preview first.', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 			] ),
 			el( 'p', {}, [ dismiss ] )
 		] );
@@ -240,14 +240,14 @@
 	function drawStrip() {
 		if ( ! data.lastCheck ) {
 			strip.className = 'ctlab-strip';
-			replaceContent( strip, [ el( 'a', { href: '#check', text: __( 'Run a quick check', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+			replaceContent( strip, [ el( 'a', { href: '#check', text: __( 'Run a quick check', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] );
 			return;
 		}
 		strip.className = 'ctlab-strip ctlab-strip--' + data.lastCheck.status;
 		replaceContent( strip, [
 			badge( data.lastCheck.status ),
 			document.createTextNode( ' ' + data.lastCheck.verdict + ' ' ),
-			el( 'a', { href: '#check', text: __( 'Open Checkout check', 'checkout-test-lab-for-woocommerce' ) } )
+			el( 'a', { href: '#check', text: __( 'Open Checkout check', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 		] );
 	}
 
@@ -267,12 +267,12 @@
 			var endButton = el( 'button', {
 				type: 'button',
 				className: 'button-link ctlab-chip__end',
-				text: __( 'End test', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'End test', 'qasim-checkout-test-lab-for-woocommerce' ),
 				onClick: function () {
 					endButton.disabled = true;
 					apiFetch( { path: '/ctlab/v1/session/end', method: 'POST' } ).then( function () {
 						data.session = null;
-						announce( __( 'Test ended.', 'checkout-test-lab-for-woocommerce' ) );
+						announce( __( 'Test ended.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 						draw();
 					} ).catch( function ( error ) {
 						endButton.disabled = false;
@@ -282,7 +282,7 @@
 			} );
 			replaceContent( holder, [ el( 'p', { className: 'ctlab-chip' }, [
 				/* translators: %d: minutes left in the test. */
-				el( 'span', { text: sprintf( __( 'Test mode on, ends in %d min', 'checkout-test-lab-for-woocommerce' ), minutes ) + '. ' } ),
+				el( 'span', { text: sprintf( __( 'Test mode on, ends in %d min', 'qasim-checkout-test-lab-for-woocommerce' ), minutes ) + '. ' } ),
 				endButton
 			] ) ] );
 		}
@@ -303,7 +303,7 @@
 	var previewButton;
 
 	function stockWord( product ) {
-		return product.in_stock ? __( 'In stock', 'checkout-test-lab-for-woocommerce' ) : __( 'Out of stock', 'checkout-test-lab-for-woocommerce' );
+		return product.in_stock ? __( 'In stock', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'Out of stock', 'qasim-checkout-test-lab-for-woocommerce' );
 	}
 
 	function addItem( product ) {
@@ -314,7 +314,7 @@
 			existing.qty = Math.min( 99, existing.qty + 1 );
 		} else if ( state.items.length >= MAX_ITEMS ) {
 			/* translators: %d: maximum number of products. */
-			announce( sprintf( __( 'A test can have up to %d products.', 'checkout-test-lab-for-woocommerce' ), MAX_ITEMS ) );
+			announce( sprintf( __( 'A test can have up to %d products.', 'qasim-checkout-test-lab-for-woocommerce' ), MAX_ITEMS ) );
 			return;
 		} else {
 			state.items.push( Object.assign( {}, product, { qty: 1 } ) );
@@ -322,14 +322,14 @@
 		state.autoPicked = false;
 		drawItems();
 		/* translators: %s: product name. */
-		announce( sprintf( __( 'Added %s.', 'checkout-test-lab-for-woocommerce' ), product.name ) );
+		announce( sprintf( __( 'Added %s.', 'qasim-checkout-test-lab-for-woocommerce' ), product.name ) );
 	}
 
 	function drawItems() {
 		if ( ! state.items.length ) {
 			replaceContent( itemsList, [ el( 'li', { className: 'ctlab-items__empty' }, [
-				__( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) + ' ',
-				el( 'a', { href: data.newProductUrl, text: __( 'Add a product', 'checkout-test-lab-for-woocommerce' ) } )
+				__( 'Add a product first.', 'qasim-checkout-test-lab-for-woocommerce' ) + ' ',
+				el( 'a', { href: data.newProductUrl, text: __( 'Add a product', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 			] ) ] );
 		} else {
 			replaceContent( itemsList, state.items.map( function ( item, index ) {
@@ -337,14 +337,14 @@
 				return el( 'li', { className: 'ctlab-item' }, [
 					el( 'div', { className: 'ctlab-item__main' }, [
 						el( 'strong', { className: 'ctlab-item__name', text: item.name } ),
-						state.autoPicked ? el( 'span', { className: 'ctlab-pill', text: __( 'Auto-picked', 'checkout-test-lab-for-woocommerce' ) } ) : null,
+						state.autoPicked ? el( 'span', { className: 'ctlab-pill', text: __( 'Auto-picked', 'qasim-checkout-test-lab-for-woocommerce' ) } ) : null,
 						el( 'span', { className: 'ctlab-item__meta' }, [
 							el( 'span', { className: 'ctlab-item__price', text: item.price_text } ),
 							el( 'span', { className: 'ctlab-stock ctlab-stock--' + ( item.in_stock ? 'in' : 'out' ), text: stockWord( item ) } )
 						] )
 					] ),
 					el( 'div', { className: 'ctlab-item__actions' }, [
-						el( 'label', { 'for': qtyId, text: __( 'Quantity', 'checkout-test-lab-for-woocommerce' ) } ),
+						el( 'label', { 'for': qtyId, text: __( 'Quantity', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 						el( 'input', {
 							id: qtyId,
 							type: 'number',
@@ -363,14 +363,14 @@
 							type: 'button',
 							className: 'button ctlab-item__remove',
 							/* translators: %s: product name. */
-							'aria-label': sprintf( __( 'Remove %s', 'checkout-test-lab-for-woocommerce' ), item.name ),
-							text: __( 'Remove', 'checkout-test-lab-for-woocommerce' ),
+							'aria-label': sprintf( __( 'Remove %s', 'qasim-checkout-test-lab-for-woocommerce' ), item.name ),
+							text: __( 'Remove', 'qasim-checkout-test-lab-for-woocommerce' ),
 							onClick: function () {
 								state.items.splice( index, 1 );
 								state.autoPicked = false;
 								drawItems();
 								/* translators: %s: product name. */
-								announce( sprintf( __( 'Removed %s.', 'checkout-test-lab-for-woocommerce' ), item.name ) );
+								announce( sprintf( __( 'Removed %s.', 'qasim-checkout-test-lab-for-woocommerce' ), item.name ) );
 							}
 						} )
 					] )
@@ -395,7 +395,7 @@
 		var timer = null;
 		var searchSeq = 0;
 
-		var list = el( 'ul', { className: 'ctlab-search__list', id: 'ctlab-search-list', role: 'listbox', 'aria-label': __( 'Products found', 'checkout-test-lab-for-woocommerce' ) } );
+		var list = el( 'ul', { className: 'ctlab-search__list', id: 'ctlab-search-list', role: 'listbox', 'aria-label': __( 'Products found', 'qasim-checkout-test-lab-for-woocommerce' ) } );
 		var status = el( 'p', { className: 'ctlab-search__status' } );
 		var panel = el( 'div', { className: 'ctlab-search__panel', hidden: true }, [ status, list ] );
 
@@ -403,7 +403,7 @@
 			type: 'search',
 			id: 'ctlab-search',
 			className: 'ctlab-search__input',
-			placeholder: __( 'Type a product name', 'checkout-test-lab-for-woocommerce' ),
+			placeholder: __( 'Type a product name', 'qasim-checkout-test-lab-for-woocommerce' ),
 			maxlength: 50,
 			autocomplete: 'off',
 			role: 'combobox',
@@ -421,7 +421,7 @@
 				results = [];
 				active = -1;
 				clear( list );
-				status.textContent = __( 'Searching…', 'checkout-test-lab-for-woocommerce' );
+				status.textContent = __( 'Searching…', 'qasim-checkout-test-lab-for-woocommerce' );
 				timer = window.setTimeout( function () {
 					var seq = ++searchSeq;
 					apiFetch( { path: '/ctlab/v1/products?search=' + encodeURIComponent( term ) } ).then( function ( products ) {
@@ -432,8 +432,8 @@
 						drawResults();
 						announce( products.length
 							/* translators: %d: number of products found. */
-							? sprintf( _n( '%d product found.', '%d products found.', products.length, 'checkout-test-lab-for-woocommerce' ), products.length )
-							: __( 'No products found.', 'checkout-test-lab-for-woocommerce' ) );
+							? sprintf( _n( '%d product found.', '%d products found.', products.length, 'qasim-checkout-test-lab-for-woocommerce' ), products.length )
+							: __( 'No products found.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 					} ).catch( function ( error ) {
 						status.textContent = errorMessage( error );
 						announce( errorMessage( error ) );
@@ -488,7 +488,7 @@
 			var product = results[ active ];
 			if ( ! product.available ) {
 				/* translators: 1: product name, 2: reason it cannot be picked. */
-				announce( sprintf( __( '%1$s: %2$s', 'checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
+				announce( sprintf( __( '%1$s: %2$s', 'qasim-checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
 			}
 		}
 
@@ -497,7 +497,7 @@
 			if ( ! product || ! product.available ) {
 				if ( product ) {
 					/* translators: 1: product name, 2: reason it cannot be picked. */
-					announce( sprintf( __( '%1$s cannot be picked: %2$s', 'checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
+					announce( sprintf( __( '%1$s cannot be picked: %2$s', 'qasim-checkout-test-lab-for-woocommerce' ), product.name, product.reason ) );
 				}
 				return;
 			}
@@ -511,7 +511,7 @@
 
 		function drawResults() {
 			if ( ! results.length ) {
-				status.textContent = __( 'No products found. Try a different word.', 'checkout-test-lab-for-woocommerce' );
+				status.textContent = __( 'No products found. Try a different word.', 'qasim-checkout-test-lab-for-woocommerce' );
 				clear( list );
 				return;
 			}
@@ -538,7 +538,7 @@
 		}
 
 		return el( 'div', { className: 'ctlab-search' }, [
-			el( 'label', { className: 'ctlab-search__label', 'for': 'ctlab-search', text: __( 'Find a product', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'label', { className: 'ctlab-search__label', 'for': 'ctlab-search', text: __( 'Find a product', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			input,
 			panel
 		] );
@@ -558,10 +558,10 @@
 
 		drawItems();
 
-		return step( 1, __( 'What should the customer buy?', 'checkout-test-lab-for-woocommerce' ), [
+		return step( 1, __( 'What should the customer buy?', 'qasim-checkout-test-lab-for-woocommerce' ), [
 			productSearch(),
 			itemsList,
-			field( 'ctlab-coupon', __( 'Coupon (optional)', 'checkout-test-lab-for-woocommerce' ), coupon )
+			field( 'ctlab-coupon', __( 'Coupon (optional)', 'qasim-checkout-test-lab-for-woocommerce' ), coupon )
 		] );
 	}
 
@@ -587,7 +587,7 @@
 					onChange: function ( event ) {
 						state.state = event.target.value;
 					}
-				}, [ el( 'option', { value: '', text: __( 'Choose a state…', 'checkout-test-lab-for-woocommerce' ) } ) ].concat( Object.keys( list ).map( function ( code ) {
+				}, [ el( 'option', { value: '', text: __( 'Choose a state…', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ].concat( Object.keys( list ).map( function ( code ) {
 					return el( 'option', { value: code, selected: code === state.state, text: list[ code ] } );
 				} ) ) );
 			} else {
@@ -601,7 +601,7 @@
 					}
 				} );
 			}
-			replaceContent( stateHolder, [ field( 'ctlab-state', __( 'State', 'checkout-test-lab-for-woocommerce' ), control ) ] );
+			replaceContent( stateHolder, [ field( 'ctlab-state', __( 'State', 'qasim-checkout-test-lab-for-woocommerce' ), control ) ] );
 		}
 
 		var country = el( 'select', {
@@ -628,19 +628,19 @@
 
 		drawState();
 
-		return step( 2, __( 'Who is buying?', 'checkout-test-lab-for-woocommerce' ), [
+		return step( 2, __( 'Who is buying?', 'qasim-checkout-test-lab-for-woocommerce' ), [
 			el( 'fieldset', { className: 'ctlab-who' }, [
-				el( 'legend', { className: 'screen-reader-text', text: __( 'Test customer', 'checkout-test-lab-for-woocommerce' ) } ),
+				el( 'legend', { className: 'screen-reader-text', text: __( 'Test customer', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 				el( 'p', {}, [
 					el( 'input', { type: 'radio', id: 'ctlab-who-me', name: 'ctlab-who', value: 'me', checked: true } ),
 					/* translators: %s: the current user's name. */
-					el( 'label', { 'for': 'ctlab-who-me', text: sprintf( __( 'Me: %s', 'checkout-test-lab-for-woocommerce' ), data.me.label ) } )
+					el( 'label', { 'for': 'ctlab-who-me', text: sprintf( __( 'Me: %s', 'qasim-checkout-test-lab-for-woocommerce' ), data.me.label ) } )
 				] )
 			] ),
 			el( 'div', { className: 'ctlab-address' }, [
-				field( 'ctlab-country', __( 'Country', 'checkout-test-lab-for-woocommerce' ), country ),
+				field( 'ctlab-country', __( 'Country', 'qasim-checkout-test-lab-for-woocommerce' ), country ),
 				stateHolder,
-				field( 'ctlab-postcode', __( 'Postcode', 'checkout-test-lab-for-woocommerce' ), postcode )
+				field( 'ctlab-postcode', __( 'Postcode', 'qasim-checkout-test-lab-for-woocommerce' ), postcode )
 			] )
 		] );
 	}
@@ -700,17 +700,17 @@
 		} );
 
 		var more = el( 'details', { className: 'ctlab-more' }, [
-			el( 'summary', { text: __( 'More options', 'checkout-test-lab-for-woocommerce' ) } ),
-			checkbox( 'ctlab-keep-stock', __( 'Leave stock unchanged', 'checkout-test-lab-for-woocommerce' ), state.keepStock, function ( checked ) {
+			el( 'summary', { text: __( 'More options', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+			checkbox( 'ctlab-keep-stock', __( 'Leave stock unchanged', 'qasim-checkout-test-lab-for-woocommerce' ), state.keepStock, function ( checked ) {
 				state.keepStock = checked;
 				saveSettings( { keep_stock: checked } );
 			} ),
-			checkbox( 'ctlab-send-emails', __( 'Send order emails', 'checkout-test-lab-for-woocommerce' ), state.sendEmails, function ( checked ) {
+			checkbox( 'ctlab-send-emails', __( 'Send order emails', 'qasim-checkout-test-lab-for-woocommerce' ), state.sendEmails, function ( checked ) {
 				state.sendEmails = checked;
 				saveSettings( { send_emails: checked } );
 			} ),
-			field( 'ctlab-auto-remove-run', __( 'Remove test orders after', 'checkout-test-lab-for-woocommerce' ), autoRemoveSelect( 'ctlab-auto-remove-run' ) ),
-			checkbox( 'ctlab-help-link', __( 'Show developer links', 'checkout-test-lab-for-woocommerce' ), state.showHelpLink, function ( checked ) {
+			field( 'ctlab-auto-remove-run', __( 'Remove test orders after', 'qasim-checkout-test-lab-for-woocommerce' ), autoRemoveSelect( 'ctlab-auto-remove-run' ) ),
+			checkbox( 'ctlab-help-link', __( 'Show developer links', 'qasim-checkout-test-lab-for-woocommerce' ), state.showHelpLink, function ( checked ) {
 				state.showHelpLink = checked;
 				drawFooter();
 				developerCard.hidden = ! checked;
@@ -718,7 +718,7 @@
 			} )
 		] );
 
-		return step( 3, __( 'What should the payment do?', 'checkout-test-lab-for-woocommerce' ), [
+		return step( 3, __( 'What should the payment do?', 'qasim-checkout-test-lab-for-woocommerce' ), [
 			el( 'div', { className: 'ctlab-groups' }, groups ),
 			help,
 			more
@@ -748,13 +748,13 @@
 			return;
 		}
 		if ( ! choices.items.length ) {
-			announce( __( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) );
+			announce( __( 'Add a product first.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 			return;
 		}
 		state.busy = true;
 		button.disabled = true;
 		clear( messageArea );
-		announce( __( 'Starting the test…', 'checkout-test-lab-for-woocommerce' ) );
+		announce( __( 'Starting the test…', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		apiFetch( {
 			path: '/ctlab/v1/session',
 			method: 'POST',
@@ -767,7 +767,7 @@
 				send_emails: state.sendEmails
 			}
 		} ).then( function ( response ) {
-			announce( __( 'Opening the checkout…', 'checkout-test-lab-for-woocommerce' ) );
+			announce( __( 'Opening the checkout…', 'qasim-checkout-test-lab-for-woocommerce' ) );
 			window.location.assign( response.start_url );
 		} ).catch( function ( error ) {
 			state.busy = false;
@@ -789,7 +789,7 @@
 		previewButton = el( 'button', {
 			type: 'button',
 			className: 'button',
-			text: __( 'Preview what the customer sees', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Preview what the customer sees', 'qasim-checkout-test-lab-for-woocommerce' ),
 			disabled: ! state.items.length,
 			onClick: runPreview
 		} );
@@ -797,7 +797,7 @@
 		startButton = el( 'button', {
 			type: 'button',
 			className: 'button button-primary',
-			text: __( 'Start test checkout', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Start test checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
 			disabled: ! state.items.length,
 			onClick: function () {
 				startTest( currentChoices(), startButton, startMessage );
@@ -806,7 +806,7 @@
 
 		return el( 'div', { className: 'ctlab-actions' }, [
 			el( 'div', { className: 'ctlab-actions__buttons' }, [ previewButton, startButton ] ),
-			el( 'p', { className: 'description', text: __( 'Starting a test replaces your own cart. A test lasts for one order or 30 minutes.', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'p', { className: 'description', text: __( 'Starting a test replaces your own cart. A test lasts for one order or 30 minutes.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			startMessage,
 			previewHolder
 		] );
@@ -815,8 +815,8 @@
 	/* ----- Preview ----- */
 
 	var PREVIEW_STATUS = {
-		shown: { icon: '✓', label: __( 'OK', 'checkout-test-lab-for-woocommerce' ), css: 'pass' },
-		hidden: { icon: '✕', label: __( 'NO', 'checkout-test-lab-for-woocommerce' ), css: 'fail' }
+		shown: { icon: '✓', label: __( 'OK', 'qasim-checkout-test-lab-for-woocommerce' ), css: 'pass' },
+		hidden: { icon: '✕', label: __( 'NO', 'qasim-checkout-test-lab-for-woocommerce' ), css: 'fail' }
 	};
 
 	function runPreview() {
@@ -827,12 +827,12 @@
 			address: { country: state.country, state: state.state, postcode: state.postcode, city: '' }
 		};
 		if ( ! request.items.length ) {
-			announce( __( 'Add a product first.', 'checkout-test-lab-for-woocommerce' ) );
+			announce( __( 'Add a product first.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 			return;
 		}
 		previewButton.disabled = true;
-		replaceContent( previewHolder, [ el( 'p', { className: 'ctlab-checking', text: __( 'Working out what your customer would see…', 'checkout-test-lab-for-woocommerce' ) } ) ] );
-		announce( __( 'Working out what your customer would see…', 'checkout-test-lab-for-woocommerce' ) );
+		replaceContent( previewHolder, [ el( 'p', { className: 'ctlab-checking', text: __( 'Working out what your customer would see…', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] );
+		announce( __( 'Working out what your customer would see…', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		apiFetch( { path: '/ctlab/v1/preview', method: 'POST', data: request } ).then( function ( response ) {
 			previewButton.disabled = false;
 			drawPreview( response, choices );
@@ -840,7 +840,7 @@
 				return 'shown' === method.status;
 			} ).length;
 			/* translators: 1: number of shipping methods shown, 2: total. */
-			announce( sprintf( _n( 'Preview ready. %1$d shipping method shows. Total %2$s.', 'Preview ready. %1$d shipping methods show. Total %2$s.', shown, 'checkout-test-lab-for-woocommerce' ), shown, response.summary.total_amount ) );
+			announce( sprintf( _n( 'Preview ready. %1$d shipping method shows. Total %2$s.', 'Preview ready. %1$d shipping methods show. Total %2$s.', shown, 'qasim-checkout-test-lab-for-woocommerce' ), shown, response.summary.total_amount ) );
 		} ).catch( function ( error ) {
 			previewButton.disabled = false;
 			replaceContent( previewHolder, [ noticeBox( 'error', errorMessage( error ) ) ] );
@@ -868,8 +868,8 @@
 				className: 'button button-small ctlab-row__fix',
 				href: method.fix_url,
 				/* translators: %s: shipping or payment method name. */
-				'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), method.title ),
-				text: method.fix_label || __( 'Fix', 'checkout-test-lab-for-woocommerce' )
+				'aria-label': sprintf( __( 'Fix: %s', 'qasim-checkout-test-lab-for-woocommerce' ), method.title ),
+				text: method.fix_label || __( 'Fix', 'qasim-checkout-test-lab-for-woocommerce' )
 			} ) );
 		}
 		return el( 'li', { className: 'ctlab-row ctlab-row--' + method.status }, children );
@@ -881,9 +881,9 @@
 		}
 		var text = zone.position
 			/* translators: 1: shipping zone name, 2: its position in the zone list. */
-			? sprintf( __( 'Shipping zone: "%1$s" (number %2$d in your zone list)', 'checkout-test-lab-for-woocommerce' ), zone.name, zone.position )
+			? sprintf( __( 'Shipping zone: "%1$s" (number %2$d in your zone list)', 'qasim-checkout-test-lab-for-woocommerce' ), zone.name, zone.position )
 			/* translators: %s: shipping zone name. */
-			: sprintf( __( 'Shipping zone: "%s"', 'checkout-test-lab-for-woocommerce' ), zone.name );
+			: sprintf( __( 'Shipping zone: "%s"', 'qasim-checkout-test-lab-for-woocommerce' ), zone.name );
 		return el( 'p', { className: 'description', text: text } );
 	}
 
@@ -894,7 +894,7 @@
 		var runMessage = el( 'div', { className: 'ctlab-start-message' } );
 		var copyArea = el( 'div', { className: 'ctlab-copy-area' } );
 		var children = [
-			el( 'h2', { text: __( 'What your customer would see', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'h2', { text: __( 'What your customer would see', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			el( 'p', { className: 'ctlab-preview__summary', text: place + ' | ' + summary.items_text + ' | ' + summary.total_amount } )
 		];
 
@@ -905,11 +905,11 @@
 		}
 
 		// Shipping.
-		children.push( el( 'h3', { text: __( 'Shipping', 'checkout-test-lab-for-woocommerce' ) } ) );
+		children.push( el( 'h3', { text: __( 'Shipping', 'qasim-checkout-test-lab-for-woocommerce' ) } ) );
 		children.push( zoneLine( shipping.zone ) );
 		if ( shipping.reason ) {
 			children.push( el( 'ul', { className: 'ctlab-rows' }, [ previewRow( {
-				title: 'no_shipping_needed' === shipping.reason_code ? __( 'No shipping needed', 'checkout-test-lab-for-woocommerce' ) : __( 'No shipping method', 'checkout-test-lab-for-woocommerce' ),
+				title: 'no_shipping_needed' === shipping.reason_code ? __( 'No shipping needed', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'No shipping method', 'qasim-checkout-test-lab-for-woocommerce' ),
 				status: 'no_shipping_needed' === shipping.reason_code ? 'shown' : 'hidden',
 				reason: shipping.reason,
 				rate_text: shipping.reason,
@@ -924,33 +924,33 @@
 		}
 		response.attribution.forEach( function ( item ) {
 			/* translators: %s: plugin or theme folder names. */
-			children.push( el( 'p', { className: 'description', text: sprintf( __( 'Code from these plugins or themes can change shipping methods: %s.', 'checkout-test-lab-for-woocommerce' ), item.sources.join( ', ' ) ) } ) );
+			children.push( el( 'p', { className: 'description', text: sprintf( __( 'Code from these plugins or themes can change shipping methods: %s.', 'qasim-checkout-test-lab-for-woocommerce' ), item.sources.join( ', ' ) ) } ) );
 		} );
 		if ( summary.taxes_on ) {
-			children.push( el( 'p', { className: 'description', text: __( 'Shipping prices are shown before tax.', 'checkout-test-lab-for-woocommerce' ) } ) );
+			children.push( el( 'p', { className: 'description', text: __( 'Shipping prices are shown before tax.', 'qasim-checkout-test-lab-for-woocommerce' ) } ) );
 		}
 
 		// Payment (limited mode).
-		children.push( el( 'h3', { text: __( 'Payment', 'checkout-test-lab-for-woocommerce' ) } ) );
-		children.push( el( 'div', { className: 'notice notice-warning inline' }, [ el( 'p', { text: __( 'Preview cannot test payment methods, so it lists the ones that are switched on.', 'checkout-test-lab-for-woocommerce' ) } ) ] ) );
+		children.push( el( 'h3', { text: __( 'Payment', 'qasim-checkout-test-lab-for-woocommerce' ) } ) );
+		children.push( el( 'div', { className: 'notice notice-warning inline' }, [ el( 'p', { text: __( 'Preview cannot test payment methods, so it lists the ones that are switched on.', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] ) );
 		children.push( el( 'ul', { className: 'ctlab-rows' }, response.payment.methods.map( function ( method ) {
-			return previewRow( method, { shown: __( 'Switched on', 'checkout-test-lab-for-woocommerce' ), hidden: '' } );
+			return previewRow( method, { shown: __( 'Switched on', 'qasim-checkout-test-lab-for-woocommerce' ), hidden: '' } );
 		} ) ) );
 
 		// Totals.
 		children.push( el( 'p', { className: 'ctlab-preview__total', text: sprintf(
 			/* translators: 1: items amount, 2: shipping amount, 3: tax amount, 4: total. */
-			__( 'Total: items %1$s + shipping %2$s + tax %3$s = %4$s', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Total: items %1$s + shipping %2$s + tax %3$s = %4$s', 'qasim-checkout-test-lab-for-woocommerce' ),
 			summary.items_amount, summary.shipping_amount, summary.tax_amount, summary.total_amount
 		) } ) );
 		if ( summary.taxes_on ) {
-			children.push( el( 'p', { className: 'description', text: __( 'Tax on shipping, if any, is added at checkout.', 'checkout-test-lab-for-woocommerce' ) } ) );
+			children.push( el( 'p', { className: 'description', text: __( 'Tax on shipping, if any, is added at checkout.', 'qasim-checkout-test-lab-for-woocommerce' ) } ) );
 		}
 
 		var copyButton = el( 'button', {
 			type: 'button',
 			className: 'button',
-			text: __( 'Copy report', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Copy report', 'qasim-checkout-test-lab-for-woocommerce' ),
 			onClick: function () {
 				copyReport( buildReport( response ), copyArea );
 			}
@@ -958,7 +958,7 @@
 		var runButton = el( 'button', {
 			type: 'button',
 			className: 'button',
-			text: __( 'Run this exact cart as a test order', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Run this exact cart as a test order', 'qasim-checkout-test-lab-for-woocommerce' ),
 			onClick: function () {
 				startTest( choices, runButton, runMessage );
 			}
@@ -967,7 +967,7 @@
 		children.push( copyArea );
 		children.push( runMessage );
 
-		replaceContent( previewHolder, [ el( 'section', { className: 'ctlab-preview', 'aria-label': __( 'Preview', 'checkout-test-lab-for-woocommerce' ) }, children ) ] );
+		replaceContent( previewHolder, [ el( 'section', { className: 'ctlab-preview', 'aria-label': __( 'Preview', 'qasim-checkout-test-lab-for-woocommerce' ) }, children ) ] );
 	}
 
 	/**
@@ -1011,17 +1011,17 @@
 
 	function copyReport( text, area ) {
 		function showText() {
-			var box = el( 'textarea', { className: 'large-text code', rows: 10, readonly: true, 'aria-label': __( 'Report text', 'checkout-test-lab-for-woocommerce' ) } );
+			var box = el( 'textarea', { className: 'large-text code', rows: 10, readonly: true, 'aria-label': __( 'Report text', 'qasim-checkout-test-lab-for-woocommerce' ) } );
 			box.value = text;
-			replaceContent( area, [ el( 'p', { text: __( 'Your browser blocked copying. Select this text and copy it.', 'checkout-test-lab-for-woocommerce' ) } ), box ] );
+			replaceContent( area, [ el( 'p', { text: __( 'Your browser blocked copying. Select this text and copy it.', 'qasim-checkout-test-lab-for-woocommerce' ) } ), box ] );
 			box.focus();
 			box.select();
 		}
 		try {
 			if ( window.navigator && window.navigator.clipboard && window.navigator.clipboard.writeText ) {
 				window.navigator.clipboard.writeText( text ).then( function () {
-					replaceContent( area, [ el( 'p', { className: 'ctlab-copied', text: __( 'Report copied. It has no names, emails, addresses or postcodes.', 'checkout-test-lab-for-woocommerce' ) } ) ] );
-					announce( __( 'Report copied.', 'checkout-test-lab-for-woocommerce' ) );
+					replaceContent( area, [ el( 'p', { className: 'ctlab-copied', text: __( 'Report copied. It has no names, emails, addresses or postcodes.', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] );
+					announce( __( 'Report copied.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 				} ).catch( showText );
 				return;
 			}
@@ -1053,8 +1053,8 @@
 	function runCheck() {
 		checkLoaded = true;
 		recheckButton.disabled = true;
-		replaceContent( checkBody, [ el( 'p', { className: 'ctlab-checking', text: __( 'Checking…', 'checkout-test-lab-for-woocommerce' ) } ) ] );
-		announce( __( 'Checking…', 'checkout-test-lab-for-woocommerce' ) );
+		replaceContent( checkBody, [ el( 'p', { className: 'ctlab-checking', text: __( 'Checking…', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] );
+		announce( __( 'Checking…', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		apiFetch( { path: '/ctlab/v1/check', method: 'POST' } ).then( function ( response ) {
 			recheckButton.disabled = false;
 			data.lastCheck = { verdict: response.verdict, status: response.status, checked_at_text: response.checked_at_text };
@@ -1080,18 +1080,18 @@
 			return el( 'li', { className: 'ctlab-check ctlab-check--pass ctlab-check--compact' }, parts );
 		}
 		if ( check.meaning ) {
-			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What it means:', 'checkout-test-lab-for-woocommerce' ) } ), ' ' + check.meaning ] ) );
+			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What it means:', 'qasim-checkout-test-lab-for-woocommerce' ) } ), ' ' + check.meaning ] ) );
 		}
 		if ( check.action ) {
-			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What to do:', 'checkout-test-lab-for-woocommerce' ) } ), ' ' + check.action ] ) );
+			parts.push( el( 'p', { className: 'ctlab-check__text' }, [ el( 'span', { className: 'ctlab-check__label', text: __( 'What to do:', 'qasim-checkout-test-lab-for-woocommerce' ) } ), ' ' + check.action ] ) );
 		}
 		if ( check.fix_url ) {
 			parts.push( el( 'p', {}, [ el( 'a', {
 				className: 'button',
 				href: check.fix_url,
 				/* translators: %s: check title. */
-				'aria-label': sprintf( __( 'Fix: %s', 'checkout-test-lab-for-woocommerce' ), check.title ),
-				text: check.fix_label || __( 'Fix', 'checkout-test-lab-for-woocommerce' )
+				'aria-label': sprintf( __( 'Fix: %s', 'qasim-checkout-test-lab-for-woocommerce' ), check.title ),
+				text: check.fix_label || __( 'Fix', 'qasim-checkout-test-lab-for-woocommerce' )
 			} ) ] ) );
 		}
 		return el( 'li', { className: 'ctlab-check ctlab-check--' + check.status }, parts );
@@ -1105,19 +1105,19 @@
 			className: 'button-link ctlab-passed__toggle',
 			'aria-expanded': open ? 'true' : 'false',
 			'aria-controls': 'ctlab-passed-list',
-			text: open ? __( 'Hide passed checks', 'checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'checkout-test-lab-for-woocommerce' ),
+			text: open ? __( 'Hide passed checks', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'qasim-checkout-test-lab-for-woocommerce' ),
 			onClick: function () {
 				open = list.hidden;
 				list.hidden = ! open;
 				toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
-				toggle.textContent = open ? __( 'Hide passed checks', 'checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'checkout-test-lab-for-woocommerce' );
+				toggle.textContent = open ? __( 'Hide passed checks', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'Show passed checks', 'qasim-checkout-test-lab-for-woocommerce' );
 				storageSet( PASSED_KEY, open ? 'open' : 'closed' );
 			}
 		} );
 		return el( 'section', { className: 'ctlab-passed' }, [
 			el( 'div', { className: 'ctlab-passed__head' }, [
 				/* translators: %d: number of checks that passed. */
-				el( 'h3', { text: sprintf( __( 'Working well (%d)', 'checkout-test-lab-for-woocommerce' ), passed.length ) } ),
+				el( 'h3', { text: sprintf( __( 'Working well (%d)', 'qasim-checkout-test-lab-for-woocommerce' ), passed.length ) } ),
 				toggle
 			] ),
 			list
@@ -1133,10 +1133,10 @@
 		var children = [
 			el( 'p', { className: 'ctlab-verdict ctlab-verdict--' + response.status }, [ badge( response.status ), ' ', el( 'strong', { text: response.verdict } ) ] ),
 			/* translators: %s: date and time. */
-			el( 'p', { className: 'description', text: sprintf( __( 'Last checked %s', 'checkout-test-lab-for-woocommerce' ), response.checked_at_text ) } )
+			el( 'p', { className: 'description', text: sprintf( __( 'Last checked %s', 'qasim-checkout-test-lab-for-woocommerce' ), response.checked_at_text ) } )
 		];
 		if ( response.changed.length ) {
-			children.push( el( 'p', { className: 'ctlab-changed', text: __( 'Changed since last check:', 'checkout-test-lab-for-woocommerce' ) + ' ' + response.changed.join( '; ' ) + '.' } ) );
+			children.push( el( 'p', { className: 'ctlab-changed', text: __( 'Changed since last check:', 'qasim-checkout-test-lab-for-woocommerce' ) + ' ' + response.changed.join( '; ' ) + '.' } ) );
 		}
 		if ( problems.length ) {
 			children.push( el( 'ul', { className: 'ctlab-checks' }, problems.map( checkItem ) ) );
@@ -1151,7 +1151,7 @@
 		recheckButton = el( 'button', {
 			type: 'button',
 			className: 'button button-primary',
-			text: __( 'Recheck', 'checkout-test-lab-for-woocommerce' ),
+			text: __( 'Recheck', 'qasim-checkout-test-lab-for-woocommerce' ),
 			onClick: runCheck
 		} );
 		return el( 'div', { className: 'ctlab-check-panel' }, [
@@ -1166,7 +1166,7 @@
 	var ordersState = { page: 1, pages: 1, total: 0, items: [] };
 
 	function loadOrders( page ) {
-		replaceContent( ordersBody, [ el( 'p', { text: __( 'Loading test orders…', 'checkout-test-lab-for-woocommerce' ) } ) ] );
+		replaceContent( ordersBody, [ el( 'p', { text: __( 'Loading test orders…', 'qasim-checkout-test-lab-for-woocommerce' ) } ) ] );
 		return apiFetch( { path: '/ctlab/v1/orders?page=' + page } ).then( function ( response ) {
 			ordersState = { page: page, pages: response.pages, total: response.total, items: response.items };
 			drawOrders();
@@ -1179,7 +1179,7 @@
 		var children = [];
 
 		if ( ! ordersState.total ) {
-			children.push( el( 'p', { className: 'ctlab-empty', text: __( 'No test orders yet. Run your first test on the Test checkout tab.', 'checkout-test-lab-for-woocommerce' ) } ) );
+			children.push( el( 'p', { className: 'ctlab-empty', text: __( 'No test orders yet. Run your first test on the Test checkout tab.', 'qasim-checkout-test-lab-for-woocommerce' ) } ) );
 		} else {
 			children.push( deleteArea() );
 			children.push( ordersTable() );
@@ -1188,13 +1188,13 @@
 			}
 		}
 
-		children.push( field( 'ctlab-auto-remove-orders', __( 'Remove test orders after', 'checkout-test-lab-for-woocommerce' ), autoRemoveSelect( 'ctlab-auto-remove-orders' ) ) );
+		children.push( field( 'ctlab-auto-remove-orders', __( 'Remove test orders after', 'qasim-checkout-test-lab-for-woocommerce' ), autoRemoveSelect( 'ctlab-auto-remove-orders' ) ) );
 		replaceContent( ordersBody, children );
 	}
 
 	// The order status each result normally ends in, when its name differs from the result's own label.
 	var NORMAL_STATUS = {
-		failed: __( 'Failed', 'checkout-test-lab-for-woocommerce' )
+		failed: __( 'Failed', 'qasim-checkout-test-lab-for-woocommerce' )
 	};
 
 	/**
@@ -1216,16 +1216,16 @@
 			return order.result;
 		}
 		/* translators: 1: result chosen for the test, 2: order status name. */
-		return sprintf( __( '%1$s (order status: %2$s)', 'checkout-test-lab-for-woocommerce' ), order.result, order.status );
+		return sprintf( __( '%1$s (order status: %2$s)', 'qasim-checkout-test-lab-for-woocommerce' ), order.result, order.status );
 	}
 
 	function ordersTable() {
 		var head = [
-			__( 'Order', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Date', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Result', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Total', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Shipping method', 'checkout-test-lab-for-woocommerce' )
+			__( 'Order', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Date', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Result', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Total', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Shipping method', 'qasim-checkout-test-lab-for-woocommerce' )
 		];
 		return el( 'table', { className: 'widefat striped ctlab-orders-table' }, [
 			el( 'thead', {}, [ el( 'tr', {}, head.map( function ( label ) {
@@ -1248,18 +1248,18 @@
 			el( 'button', {
 				type: 'button',
 				className: 'button',
-				text: __( 'Previous page', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Previous page', 'qasim-checkout-test-lab-for-woocommerce' ),
 				disabled: ordersState.page <= 1,
 				onClick: function () {
 					loadOrders( ordersState.page - 1 );
 				}
 			} ),
 			/* translators: 1: current page, 2: number of pages. */
-			el( 'span', { text: ' ' + sprintf( __( 'Page %1$d of %2$d', 'checkout-test-lab-for-woocommerce' ), ordersState.page, ordersState.pages ) + ' ' } ),
+			el( 'span', { text: ' ' + sprintf( __( 'Page %1$d of %2$d', 'qasim-checkout-test-lab-for-woocommerce' ), ordersState.page, ordersState.pages ) + ' ' } ),
 			el( 'button', {
 				type: 'button',
 				className: 'button',
-				text: __( 'Next page', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Next page', 'qasim-checkout-test-lab-for-woocommerce' ),
 				disabled: ordersState.page >= ordersState.pages,
 				onClick: function () {
 					loadOrders( ordersState.page + 1 );
@@ -1275,7 +1275,7 @@
 			replaceContent( area, [ el( 'button', {
 				type: 'button',
 				className: 'button button-primary',
-				text: __( 'Delete all test orders', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Delete all test orders', 'qasim-checkout-test-lab-for-woocommerce' ),
 				onClick: drawConfirm
 			} ) ] );
 		}
@@ -1284,18 +1284,18 @@
 			var confirmButton = el( 'button', {
 				type: 'button',
 				className: 'button button-primary',
-				text: __( 'Delete test orders', 'checkout-test-lab-for-woocommerce' ),
+				text: __( 'Delete test orders', 'qasim-checkout-test-lab-for-woocommerce' ),
 				onClick: function () {
 					runDelete( area );
 				}
 			} );
 			replaceContent( area, [ el( 'div', { className: 'ctlab-confirm', role: 'alertdialog', 'aria-labelledby': 'ctlab-confirm-text' }, [
 				/* translators: %d: number of test orders. */
-				el( 'p', { id: 'ctlab-confirm-text', text: sprintf( _n( 'Delete %d test order? Real orders are never touched.', 'Delete %d test orders? Real orders are never touched.', ordersState.total, 'checkout-test-lab-for-woocommerce' ), ordersState.total ) } ),
+				el( 'p', { id: 'ctlab-confirm-text', text: sprintf( _n( 'Delete %d test order? Real orders are never touched.', 'Delete %d test orders? Real orders are never touched.', ordersState.total, 'qasim-checkout-test-lab-for-woocommerce' ), ordersState.total ) } ),
 				el( 'p', {}, [
 					confirmButton,
 					' ',
-					el( 'button', { type: 'button', className: 'button', text: __( 'Keep them', 'checkout-test-lab-for-woocommerce' ), onClick: drawButton } )
+					el( 'button', { type: 'button', className: 'button', text: __( 'Keep them', 'qasim-checkout-test-lab-for-woocommerce' ), onClick: drawButton } )
 				] )
 			] ) ] );
 			confirmButton.focus();
@@ -1315,7 +1315,7 @@
 			progress.max = total;
 			progress.value = deleted;
 			/* translators: 1: orders deleted so far, 2: orders to delete. */
-			text.textContent = sprintf( __( 'Deleted %1$d of %2$d', 'checkout-test-lab-for-woocommerce' ), deleted, total );
+			text.textContent = sprintf( __( 'Deleted %1$d of %2$d', 'qasim-checkout-test-lab-for-woocommerce' ), deleted, total );
 		}
 
 		function next() {
@@ -1328,7 +1328,7 @@
 					return;
 				}
 				/* translators: %d: number of test orders deleted. */
-				announce( sprintf( _n( 'Deleted %d test order.', 'Deleted %d test orders.', deleted, 'checkout-test-lab-for-woocommerce' ), deleted ) );
+				announce( sprintf( _n( 'Deleted %d test order.', 'Deleted %d test orders.', deleted, 'qasim-checkout-test-lab-for-woocommerce' ), deleted ) );
 				loadOrders( 1 );
 			} ).catch( function ( error ) {
 				area.appendChild( noticeBox( 'error', errorMessage( error ) ) );
@@ -1338,7 +1338,7 @@
 
 		replaceContent( area, [ progress, text ] );
 		update();
-		announce( __( 'Deleting test orders…', 'checkout-test-lab-for-woocommerce' ) );
+		announce( __( 'Deleting test orders…', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		next();
 	}
 
@@ -1358,7 +1358,7 @@
 		}
 		return el( 'a', attrs, [
 			text,
-			el( 'span', { className: 'screen-reader-text', text: ' ' + __( '(opens in a new tab)', 'checkout-test-lab-for-woocommerce' ) } )
+			el( 'span', { className: 'screen-reader-text', text: ' ' + __( '(opens in a new tab)', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 		] );
 	}
 
@@ -1373,48 +1373,30 @@
 	}
 
 	function helpPanel() {
-		var sections = [
-			[ 'quick-start', __( 'Quick start', 'checkout-test-lab-for-woocommerce' ) ],
-			[ 'test-checkout', __( 'Test checkout', 'checkout-test-lab-for-woocommerce' ) ],
-			[ 'preview', __( 'Preview', 'checkout-test-lab-for-woocommerce' ) ],
-			[ 'checkout-check', __( 'Checkout check', 'checkout-test-lab-for-woocommerce' ) ],
-			[ 'troubleshooting', __( 'Troubleshooting', 'checkout-test-lab-for-woocommerce' ) ]
-		];
-
-		var docsCard = helpCard( __( 'Documentation', 'checkout-test-lab-for-woocommerce' ), [
-			el( 'p', { text: __( 'Step-by-step guides with screenshots.', 'checkout-test-lab-for-woocommerce' ) } ),
-			el( 'ul', { className: 'ctlab-helptab__list' }, sections.map( function ( section ) {
-				return el( 'li', {}, [ externalLink( data.docsUrl + '#' + section[ 0 ], section[ 1 ] ) ] );
-			} ) ),
-			helpButtons( [ externalLink( data.docsUrl, __( 'Read the documentation', 'checkout-test-lab-for-woocommerce' ), 'button button-primary' ) ] )
+		var docsCard = helpCard( __( 'Documentation', 'qasim-checkout-test-lab-for-woocommerce' ), [
+			el( 'p', { text: __( 'How it works, installation steps and answers to common questions are on the plugin\'s page on WordPress.org.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+			helpButtons( [ externalLink( data.docsUrl, __( 'Read the documentation', 'qasim-checkout-test-lab-for-woocommerce' ), 'button button-primary' ) ] )
 		] );
 
-		var supportCard = helpCard( __( 'Get help', 'checkout-test-lab-for-woocommerce' ), [
-			el( 'p', { text: __( 'Stuck? Check the troubleshooting guide first. If that does not solve it, ask in the support forum and include the text from Preview > Copy report.', 'checkout-test-lab-for-woocommerce' ) } ),
+		var supportCard = helpCard( __( 'Get help', 'qasim-checkout-test-lab-for-woocommerce' ), [
+			el( 'p', { text: __( 'Stuck? Check the FAQ on the plugin\'s page first. If that does not solve it, ask in the support forum and include the text from Preview > Copy report.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			helpButtons( [
-				externalLink( data.forumUrl, __( 'Open the support forum', 'checkout-test-lab-for-woocommerce' ), 'button button-primary' ),
-				externalLink( data.contactUrl, __( 'Contact the developer', 'checkout-test-lab-for-woocommerce' ), 'button' )
+				externalLink( data.forumUrl, __( 'Open the support forum', 'qasim-checkout-test-lab-for-woocommerce' ), 'button button-primary' )
 			] )
 		] );
 
 		/* translators: %s: developer name. */
-		developerCard = helpCard( sprintf( __( 'Built by %s', 'checkout-test-lab-for-woocommerce' ), 'Muhammad Qasim' ), [
-			el( 'p', { text: __( 'Checkout Test Lab is free and made by a WordPress and WooCommerce developer. Available for custom work:', 'checkout-test-lab-for-woocommerce' ) } ),
-			el( 'ul', { className: 'ctlab-helptab__list' }, [
-				el( 'li', { text: __( 'Custom WordPress plugins', 'checkout-test-lab-for-woocommerce' ) } ),
-				el( 'li', { text: __( 'WooCommerce customisation and integrations', 'checkout-test-lab-for-woocommerce' ) } ),
-				el( 'li', { text: __( 'Bug fixes, performance and troubleshooting', 'checkout-test-lab-for-woocommerce' ) } )
-			] ),
+		developerCard = helpCard( sprintf( __( 'Built by %s', 'qasim-checkout-test-lab-for-woocommerce' ), 'Muhammad Qasim' ), [
+			el( 'p', { text: __( 'Find my other plugins on my WordPress.org profile.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			helpButtons( [
-				externalLink( data.developerUrl, __( 'Visit the developer website', 'checkout-test-lab-for-woocommerce' ), 'button' ),
-				externalLink( data.landingUrl, __( 'Plugin page', 'checkout-test-lab-for-woocommerce' ), 'button' )
+				externalLink( data.developerUrl, __( 'View profile on WordPress.org', 'qasim-checkout-test-lab-for-woocommerce' ), 'button' )
 			] )
 		], 'ctlab-helptab__card--wide' );
 		developerCard.hidden = ! state.showHelpLink;
 
 		return el( 'div', { className: 'ctlab-helptab' }, [
-			el( 'h2', { text: __( 'Help and documentation', 'checkout-test-lab-for-woocommerce' ) } ),
-			el( 'p', { text: __( 'Everything you need to use Checkout Test Lab.', 'checkout-test-lab-for-woocommerce' ) } ),
+			el( 'h2', { text: __( 'Help and documentation', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+			el( 'p', { text: __( 'Everything you need to use Checkout Test Lab.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			el( 'div', { className: 'ctlab-helptab__grid' }, [ docsCard, supportCard, developerCard ] )
 		] );
 	}
@@ -1429,7 +1411,7 @@
 			return;
 		}
 		replaceContent( footerHolder, [ el( 'p', {}, [
-			el( 'a', { href: '#help', text: __( 'Stuck? Ask the developer', 'checkout-test-lab-for-woocommerce' ) } )
+			el( 'a', { href: '#help', text: __( 'Stuck? Get help', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 		] ) ] );
 	}
 
@@ -1445,7 +1427,7 @@
 			app.appendChild( noticeBox( notice[ 0 ], notice[ 1 ] ) );
 		}
 
-		var nav = el( 'nav', { className: 'nav-tab-wrapper', 'aria-label': __( 'Test Lab sections', 'checkout-test-lab-for-woocommerce' ) } );
+		var nav = el( 'nav', { className: 'nav-tab-wrapper', 'aria-label': __( 'Test Lab sections', 'qasim-checkout-test-lab-for-woocommerce' ) } );
 		TABS.forEach( function ( tab ) {
 			tabLinks[ tab.id ] = el( 'a', { href: '#' + tab.id, className: 'nav-tab', text: tab.label } );
 			nav.appendChild( tabLinks[ tab.id ] );

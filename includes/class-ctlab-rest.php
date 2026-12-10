@@ -34,7 +34,7 @@ class CTLab_Rest {
 		}
 		return new WP_Error(
 			'ctlab_forbidden',
-			__( 'Only store managers can use Checkout Test Lab.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Only store managers can use Checkout Test Lab.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}
@@ -309,13 +309,13 @@ class CTLab_Rest {
 	 */
 	private static function unavailable_reason( WC_Product $product ) {
 		if ( ! $product->is_in_stock() ) {
-			return __( 'Out of stock', 'checkout-test-lab-for-woocommerce' );
+			return __( 'Out of stock', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		if ( '' === $product->get_price() ) {
-			return __( 'No price set', 'checkout-test-lab-for-woocommerce' );
+			return __( 'No price set', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		if ( ! $product->is_purchasable() ) {
-			return __( 'Cannot be bought', 'checkout-test-lab-for-woocommerce' );
+			return __( 'Cannot be bought', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		return '';
 	}
@@ -331,7 +331,7 @@ class CTLab_Rest {
 		if ( empty( $items ) || null === $request->get_param( 'result' ) ) {
 			return new WP_Error(
 				'ctlab_missing_choices',
-				__( 'Choose at least one product and what the payment should do, then try again.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Choose at least one product and what the payment should do, then try again.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -341,7 +341,7 @@ class CTLab_Rest {
 			if ( ! self::is_testable_product( $product ) || ( $item['variation_id'] && $product->get_parent_id() !== $item['product_id'] ) ) {
 				return new WP_Error(
 					'ctlab_bad_product',
-					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'checkout-test-lab-for-woocommerce' ),
+					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'qasim-checkout-test-lab-for-woocommerce' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -498,7 +498,7 @@ class CTLab_Rest {
 		if ( empty( $items ) || empty( $address['country'] ) ) {
 			return new WP_Error(
 				'ctlab_missing_choices',
-				__( 'Choose at least one product and a country, then try again.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Choose at least one product and a country, then try again.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -507,7 +507,7 @@ class CTLab_Rest {
 			if ( ! self::is_testable_product( $product ) || ( $item['variation_id'] && $product->get_parent_id() !== $item['product_id'] ) ) {
 				return new WP_Error(
 					'ctlab_bad_product',
-					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'checkout-test-lab-for-woocommerce' ),
+					__( 'One of the products cannot be bought right now. Pick a product that is in stock and has a price.', 'qasim-checkout-test-lab-for-woocommerce' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -653,7 +653,7 @@ class CTLab_Rest {
 	 * @return true|WP_Error
 	 */
 	public static function validate_items( $value ) {
-		$error = new WP_Error( 'ctlab_bad_items', __( 'Choose 1 to 20 products, each with a quantity from 1 to 99.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+		$error = new WP_Error( 'ctlab_bad_items', __( 'Choose 1 to 20 products, each with a quantity from 1 to 99.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 		if ( ! is_array( $value ) || count( $value ) < 1 || count( $value ) > 20 ) {
 			return $error;
 		}
@@ -706,11 +706,11 @@ class CTLab_Rest {
 	 */
 	public static function validate_customer( $value ) {
 		if ( ! is_array( $value ) ) {
-			return new WP_Error( 'ctlab_bad_customer', __( 'Check the customer details and try again.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+			return new WP_Error( 'ctlab_bad_customer', __( 'Check the customer details and try again.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 		}
 		foreach ( $value as $key => $field ) {
 			if ( ! is_string( $field ) || strlen( $field ) > 100 ) {
-				return new WP_Error( 'ctlab_bad_customer', __( 'Customer details can be up to 100 characters each.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+				return new WP_Error( 'ctlab_bad_customer', __( 'Customer details can be up to 100 characters each.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -718,17 +718,17 @@ class CTLab_Rest {
 		if ( '' !== $country ) {
 			$countries = WC()->countries->get_countries();
 			if ( ! isset( $countries[ $country ] ) ) {
-				return new WP_Error( 'ctlab_bad_country', __( 'Choose a country from the list.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+				return new WP_Error( 'ctlab_bad_country', __( 'Choose a country from the list.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 			}
 			$state  = isset( $value['state'] ) ? strtoupper( (string) $value['state'] ) : '';
 			$states = WC()->countries->get_states( $country );
 			if ( '' !== $state && is_array( $states ) && ! empty( $states ) && ! isset( $states[ $state ] ) ) {
-				return new WP_Error( 'ctlab_bad_state', __( 'Choose a state that belongs to the chosen country.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+				return new WP_Error( 'ctlab_bad_state', __( 'Choose a state that belongs to the chosen country.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 			}
 		}
 
 		if ( isset( $value['email'] ) && '' !== $value['email'] && ! is_email( sanitize_email( $value['email'] ) ) ) {
-			return new WP_Error( 'ctlab_bad_email', __( 'Enter a valid email address for the test customer.', 'checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
+			return new WP_Error( 'ctlab_bad_email', __( 'Enter a valid email address for the test customer.', 'qasim-checkout-test-lab-for-woocommerce' ), array( 'status' => 400 ) );
 		}
 		return true;
 	}

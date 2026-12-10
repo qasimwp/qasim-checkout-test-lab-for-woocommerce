@@ -48,35 +48,35 @@ class CTLab_Payment_Explainer {
 			);
 
 			if ( 'yes' !== $gateway->enabled ) {
-				$methods[] = self::hidden( $row, 'gateway_disabled', __( 'Switched off.', 'checkout-test-lab-for-woocommerce' ), __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
+				$methods[] = self::hidden( $row, 'gateway_disabled', __( 'Switched off.', 'qasim-checkout-test-lab-for-woocommerce' ), __( 'Open payment settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
 				continue;
 			}
 			if ( $block && ! isset( $registered[ $id ] ) ) {
 				// Support is certain only when a block integration is registered under this ID. A plugin could
 				// register under another name, so a missing match is reported as unconfirmed, not as "not supported".
 				$row['reason_code'] = 'block_support_unconfirmed';
-				$row['reason']      = __( 'We could not confirm block checkout support. If it does not show at checkout, ask the plugin\'s developer, or switch to the classic checkout.', 'checkout-test-lab-for-woocommerce' );
-				$row['fix_label']   = __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' );
+				$row['reason']      = __( 'We could not confirm block checkout support. If it does not show at checkout, ask the plugin\'s developer, or switch to the classic checkout.', 'qasim-checkout-test-lab-for-woocommerce' );
+				$row['fix_label']   = __( 'Open payment settings', 'qasim-checkout-test-lab-for-woocommerce' );
 				$row['fix_url']     = esc_url_raw( CTLab_Fix_Links::url( 'payments' ) );
 				$methods[]          = $row;
 				continue;
 			}
 			if ( $zero_total ) {
-				$methods[] = self::hidden( $row, 'no_payment_needed', __( 'The cart total is zero, so no payment step is needed.', 'checkout-test-lab-for-woocommerce' ), '', '' );
+				$methods[] = self::hidden( $row, 'no_payment_needed', __( 'The cart total is zero, so no payment step is needed.', 'qasim-checkout-test-lab-for-woocommerce' ), '', '' );
 				continue;
 			}
 			if ( 'cod' === $id ) {
 				$cod = self::cod_reason( $gateway, $context, $shown_rate_ids );
 				if ( null !== $cod ) {
-					$methods[] = self::hidden( $row, $cod[0], $cod[1], __( 'Open its settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::gateway( 'cod' ) );
+					$methods[] = self::hidden( $row, $cod[0], $cod[1], __( 'Open its settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::gateway( 'cod' ) );
 					continue;
 				}
 			}
 			if ( 'bacs' === $id && ! self::bacs_has_accounts() ) {
 				// Bank transfer still shows at checkout without account details; this is a warning, not a hiding reason.
 				$row['reason_code'] = 'bacs_no_accounts';
-				$row['reason']      = __( 'Shows, but no bank account details are set, so customers will not know where to send money.', 'checkout-test-lab-for-woocommerce' );
-				$row['fix_label']   = __( 'Open its settings', 'checkout-test-lab-for-woocommerce' );
+				$row['reason']      = __( 'Shows, but no bank account details are set, so customers will not know where to send money.', 'qasim-checkout-test-lab-for-woocommerce' );
+				$row['fix_label']   = __( 'Open its settings', 'qasim-checkout-test-lab-for-woocommerce' );
 				$row['fix_url']     = esc_url_raw( CTLab_Fix_Links::gateway( 'bacs' ) );
 			}
 			$methods[] = $row;
@@ -95,7 +95,7 @@ class CTLab_Payment_Explainer {
 	private static function cod_reason( $gateway, array $context, array $shown_rate_ids ) {
 		$is_virtual = ! $context['needs_shipping'];
 		if ( $is_virtual && empty( $gateway->enable_for_virtual ) ) {
-			return array( 'cod_virtual', __( 'Cash on delivery is not allowed for orders with only downloads or services.', 'checkout-test-lab-for-woocommerce' ) );
+			return array( 'cod_virtual', __( 'Cash on delivery is not allowed for orders with only downloads or services.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		}
 		$allowed = array_filter( (array) $gateway->enable_for_methods );
 		if ( $is_virtual || empty( $allowed ) || empty( $shown_rate_ids ) ) {
@@ -106,7 +106,7 @@ class CTLab_Payment_Explainer {
 				return null;
 			}
 		}
-		return array( 'cod_shipping_restriction', __( 'Cash on delivery is limited to certain shipping methods, and none of the shown ones matches.', 'checkout-test-lab-for-woocommerce' ) );
+		return array( 'cod_shipping_restriction', __( 'Cash on delivery is limited to certain shipping methods, and none of the shown ones matches.', 'qasim-checkout-test-lab-for-woocommerce' ) );
 	}
 
 	/**

@@ -42,7 +42,7 @@ class CTLab_Shipping_Explainer {
 			return self::with_reason(
 				$out,
 				'no_shipping_needed',
-				__( 'Nothing in the cart needs shipping (all items are downloads or services, or shipping is switched off).', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Nothing in the cart needs shipping (all items are downloads or services, or shipping is switched off).', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				''
 			);
@@ -52,8 +52,8 @@ class CTLab_Shipping_Explainer {
 			return self::with_reason(
 				$out,
 				'country_not_allowed',
-				__( 'Your store does not ship to this country (WooCommerce > Settings > General > Shipping location(s)).', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Open general settings', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Your store does not ship to this country (WooCommerce > Settings > General > Shipping location(s)).', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Open general settings', 'qasim-checkout-test-lab-for-woocommerce' ),
 				CTLab_Fix_Links::url( 'general' )
 			);
 		}
@@ -68,8 +68,8 @@ class CTLab_Shipping_Explainer {
 				$out = self::with_reason(
 					$out,
 					'zone_none',
-					__( 'No shipping zone matches this address, so no shipping method can show.', 'checkout-test-lab-for-woocommerce' ),
-					__( 'Open shipping zones', 'checkout-test-lab-for-woocommerce' ),
+					__( 'No shipping zone matches this address, so no shipping method can show.', 'qasim-checkout-test-lab-for-woocommerce' ),
+					__( 'Open shipping zones', 'qasim-checkout-test-lab-for-woocommerce' ),
 					CTLab_Fix_Links::url( 'shipping_zones' )
 				);
 			} else {
@@ -77,13 +77,13 @@ class CTLab_Shipping_Explainer {
 					$out,
 					'zone_no_methods',
 					/* translators: %s: shipping zone name. */
-					sprintf( __( 'The matched zone ("%s") has no shipping methods.', 'checkout-test-lab-for-woocommerce' ), $out['zone']['name'] ),
-					__( 'Open this zone', 'checkout-test-lab-for-woocommerce' ),
+					sprintf( __( 'The matched zone ("%s") has no shipping methods.', 'qasim-checkout-test-lab-for-woocommerce' ), $out['zone']['name'] ),
+					__( 'Open this zone', 'qasim-checkout-test-lab-for-woocommerce' ),
 					CTLab_Fix_Links::zone( $zone_id )
 				);
 			}
 			if ( 0 === $zone_id && self::address_incomplete( $package['destination'] ) ) {
-				$out['notes'][] = __( 'A shipping zone for this country needs a postcode or state, and none was entered.', 'checkout-test-lab-for-woocommerce' );
+				$out['notes'][] = __( 'A shipping zone for this country needs a postcode or state, and none was entered.', 'qasim-checkout-test-lab-for-woocommerce' );
 			}
 			return $out;
 		}
@@ -96,7 +96,7 @@ class CTLab_Shipping_Explainer {
 			$row = self::method_row( $method, $zone_id );
 			if ( 'yes' !== $method->enabled ) {
 				$row['reason_code'] = 'method_disabled';
-				$row['reason']      = __( 'Switched off in this zone.', 'checkout-test-lab-for-woocommerce' );
+				$row['reason']      = __( 'Switched off in this zone.', 'qasim-checkout-test-lab-for-woocommerce' );
 				$out['methods'][]   = self::with_fix( $row, $zone_id );
 				continue;
 			}
@@ -107,7 +107,7 @@ class CTLab_Shipping_Explainer {
 			}
 			if ( empty( $verdict['rates'] ) ) {
 				$row['reason_code'] = $verdict['reason_code'] ? $verdict['reason_code'] : 'unavailable_unknown';
-				$row['reason']      = $verdict['reason'] ? $verdict['reason'] : __( 'The shipping method said it is not available and gave no reason.', 'checkout-test-lab-for-woocommerce' );
+				$row['reason']      = $verdict['reason'] ? $verdict['reason'] : __( 'The shipping method said it is not available and gave no reason.', 'qasim-checkout-test-lab-for-woocommerce' );
 				$out['methods'][]   = self::with_fix( $row, $zone_id );
 				continue;
 			}
@@ -127,7 +127,7 @@ class CTLab_Shipping_Explainer {
 				$after    = is_array( $filtered ) ? $filtered : $before;
 			} catch ( Throwable $e ) {
 				$after          = $before;
-				$out['notes'][] = __( 'Some code that changes shipping methods could not run in Preview, so checkout may show a different list.', 'checkout-test-lab-for-woocommerce' );
+				$out['notes'][] = __( 'Some code that changes shipping methods could not run in Preview, so checkout may show a different list.', 'qasim-checkout-test-lab-for-woocommerce' );
 			}
 			$out['attribution'][] = array(
 				'area'    => 'shipping',
@@ -141,7 +141,7 @@ class CTLab_Shipping_Explainer {
 				$row['reason_code'] = 'filter_removed';
 				$row['reason']      = sprintf(
 					/* translators: %s: list of plugin or theme folder names. */
-					__( 'Hidden by code, not by a setting. Code from these plugins or themes changes shipping methods: %s.', 'checkout-test-lab-for-woocommerce' ),
+					__( 'Hidden by code, not by a setting. Code from these plugins or themes changes shipping methods: %s.', 'qasim-checkout-test-lab-for-woocommerce' ),
 					implode( ', ', $sources )
 				);
 				$out['methods'][] = $row;
@@ -163,7 +163,7 @@ class CTLab_Shipping_Explainer {
 		}
 
 		if ( $failures > 0 ) {
-			$out['notes'][] = __( 'Preview could not work out one shipping method, so it is shown without a reason.', 'checkout-test-lab-for-woocommerce' );
+			$out['notes'][] = __( 'Preview could not work out one shipping method, so it is shown without a reason.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 		return $out;
 	}
@@ -209,7 +209,7 @@ class CTLab_Shipping_Explainer {
 			return array(
 				'rates'       => null,
 				'reason_code' => 'unavailable_unknown',
-				'reason'      => __( 'Preview could not work out this shipping method.', 'checkout-test-lab-for-woocommerce' ),
+				'reason'      => __( 'Preview could not work out this shipping method.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			);
 		}
 	}
@@ -279,7 +279,7 @@ class CTLab_Shipping_Explainer {
 				'reason_code' => 'filter_removed',
 				'reason'      => sprintf(
 					/* translators: %s: list of plugin or theme folder names. */
-					__( 'Hidden by code, not by a setting. Code from these plugins or themes changes this shipping method: %s.', 'checkout-test-lab-for-woocommerce' ),
+					__( 'Hidden by code, not by a setting. Code from these plugins or themes changes this shipping method: %s.', 'qasim-checkout-test-lab-for-woocommerce' ),
 					implode( ', ', CTLab_Filter_Attributor::sources( 'woocommerce_shipping_' . $method->id . '_is_available' ) )
 				),
 			);
@@ -291,13 +291,13 @@ class CTLab_Shipping_Explainer {
 		if ( $min_missing && ( 'min_amount' === $requires || 'either' === $requires || ! $coupon_missing ) ) {
 			$reason = sprintf(
 				/* translators: 1: minimum amount, 2: cart amount, 3: amount still needed. */
-				__( 'Needs a %1$s minimum. Your cart is %2$s. Add %3$s.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Needs a %1$s minimum. Your cart is %2$s. Add %3$s.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				CTLab_Preview::money( $min_amount ),
 				CTLab_Preview::money( $total ),
 				CTLab_Preview::money( $min_amount - $total )
 			);
 			if ( 'either' === $requires ) {
-				$reason .= ' ' . __( 'A free-shipping coupon also works.', 'checkout-test-lab-for-woocommerce' );
+				$reason .= ' ' . __( 'A free-shipping coupon also works.', 'qasim-checkout-test-lab-for-woocommerce' );
 			}
 			return array(
 				'available'   => false,
@@ -309,7 +309,7 @@ class CTLab_Shipping_Explainer {
 			return array(
 				'available'   => false,
 				'reason_code' => 'free_needs_coupon',
-				'reason'      => __( 'Free shipping needs a valid free-shipping coupon.', 'checkout-test-lab-for-woocommerce' ),
+				'reason'      => __( 'Free shipping needs a valid free-shipping coupon.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			);
 		}
 		return array(
@@ -374,7 +374,7 @@ class CTLab_Shipping_Explainer {
 		}
 		return array(
 			'id'       => $zone_id,
-			'name'     => 0 === $zone_id ? __( 'Locations not covered by your other zones', 'checkout-test-lab-for-woocommerce' ) : CTLab_Preview::plain( $zone->get_zone_name() ),
+			'name'     => 0 === $zone_id ? __( 'Locations not covered by your other zones', 'qasim-checkout-test-lab-for-woocommerce' ) : CTLab_Preview::plain( $zone->get_zone_name() ),
 			'position' => $position,
 		);
 	}
@@ -414,7 +414,7 @@ class CTLab_Shipping_Explainer {
 		$row['status']      = 'shown';
 		$row['title']       = $rate instanceof WC_Shipping_Rate ? CTLab_Preview::plain( $rate->get_label() ) : $row['title'];
 		$row['cost']        = $cost;
-		$row['rate_text']   = $cost > 0 ? CTLab_Preview::money( $cost ) : __( 'Free', 'checkout-test-lab-for-woocommerce' );
+		$row['rate_text']   = $cost > 0 ? CTLab_Preview::money( $cost ) : __( 'Free', 'qasim-checkout-test-lab-for-woocommerce' );
 		$row['reason_code'] = '';
 		$row['reason']      = '';
 		return $row;
@@ -428,7 +428,7 @@ class CTLab_Shipping_Explainer {
 	 * @return array
 	 */
 	private static function with_fix( array $row, $zone_id ) {
-		$row['fix_label'] = __( 'Open this zone', 'checkout-test-lab-for-woocommerce' );
+		$row['fix_label'] = __( 'Open this zone', 'qasim-checkout-test-lab-for-woocommerce' );
 		$row['fix_url']   = esc_url_raw( CTLab_Fix_Links::zone( $zone_id ) );
 		return $row;
 	}

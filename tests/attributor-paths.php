@@ -37,7 +37,7 @@ $ctlab_cases = array(
 	'plugin static method string (WC_Tax::find_rates)' => array( 'WC_Tax::find_rates', 'woocommerce' ),
 	'plugin static method array'                 => array( array( 'WC_Shipping_Zones', 'get_zones' ), 'woocommerce' ),
 	'plugin object method (WC()->init)'=> array( array( WC(), 'init' ), 'woocommerce' ),
-	'invokable object in this plugin'            => array( new CTLab_T_Invokable(), 'checkout-test-lab-for-woocommerce' ),
+	'invokable object in this plugin'            => array( new CTLab_T_Invokable(), basename( dirname( __DIR__ ) ) ),
 	'WordPress core function'                    => array( 'wp_kses_post', 'WordPress' ),
 	'missing function'                           => array( 'ctlab_t_no_such_function', 'unknown code' ),
 );

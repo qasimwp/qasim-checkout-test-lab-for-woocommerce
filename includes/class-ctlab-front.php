@@ -76,7 +76,7 @@ class CTLab_Front {
 				'title' => esc_html(
 					sprintf(
 						/* translators: %d: minutes left in the test. */
-						__( 'Test mode on, ends in %d min', 'checkout-test-lab-for-woocommerce' ),
+						__( 'Test mode on, ends in %d min', 'qasim-checkout-test-lab-for-woocommerce' ),
 						self::minutes_left( $session )
 					)
 				),
@@ -87,7 +87,7 @@ class CTLab_Front {
 			array(
 				'parent' => 'ctlab-test-mode',
 				'id'     => 'ctlab-open',
-				'title'  => esc_html__( 'Open Test Lab', 'checkout-test-lab-for-woocommerce' ),
+				'title'  => esc_html__( 'Open Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'href'   => CTLab_Start::lab_url(),
 			)
 		);
@@ -95,7 +95,7 @@ class CTLab_Front {
 			array(
 				'parent' => 'ctlab-test-mode',
 				'id'     => 'ctlab-end',
-				'title'  => esc_html__( 'End test', 'checkout-test-lab-for-woocommerce' ),
+				'title'  => esc_html__( 'End test', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'href'   => CTLab_Start::end_url(),
 			)
 		);
@@ -243,7 +243,7 @@ class CTLab_Front {
 		}
 		$detail = sprintf(
 			/* translators: %s: result name, for example "Processing". */
-			__( 'Result: %s', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Result: %s', 'qasim-checkout-test-lab-for-woocommerce' ),
 			CTLab_Results::label( (string) $session['result'] )
 		);
 		// A lab flask. Static markup, hidden from screen readers.
@@ -252,11 +252,11 @@ class CTLab_Front {
 			'<div class="%1$s" role="status">%2$s<div class="ctlab-notice__body"><span class="ctlab-notice__pill">%3$s</span> <span class="ctlab-notice__main">%4$s</span> <span class="ctlab-notice__detail">%5$s</span></div> <a class="ctlab-notice__end" href="%6$s">%7$s</a></div>',
 			esc_attr( trim( 'ctlab-notice ' . $align_class ) ),
 			$icon,
-			esc_html__( 'TEST MODE', 'checkout-test-lab-for-woocommerce' ),
-			esc_html__( 'No real payment will be taken.', 'checkout-test-lab-for-woocommerce' ),
+			esc_html__( 'TEST MODE', 'qasim-checkout-test-lab-for-woocommerce' ),
+			esc_html__( 'No real payment will be taken.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			esc_html( $detail ),
 			esc_url( CTLab_Start::end_url() ),
-			esc_html__( 'End test', 'checkout-test-lab-for-woocommerce' )
+			esc_html__( 'End test', 'qasim-checkout-test-lab-for-woocommerce' )
 		);
 	}
 
@@ -271,32 +271,32 @@ class CTLab_Front {
 
 		$title = sprintf(
 			/* translators: 1: order number, 2: order status name. */
-			__( 'Test order #%1$s: %2$s', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Test order #%1$s: %2$s', 'qasim-checkout-test-lab-for-woocommerce' ),
 			$order->get_order_number(),
 			wc_get_order_status_name( $order->get_status() )
 		);
 
 		$stock = $opts['keep_stock']
-			? __( 'Stock: unchanged', 'checkout-test-lab-for-woocommerce' )
-			: __( 'Stock: reduced', 'checkout-test-lab-for-woocommerce' );
+			? __( 'Stock: unchanged', 'qasim-checkout-test-lab-for-woocommerce' )
+			: __( 'Stock: reduced', 'qasim-checkout-test-lab-for-woocommerce' );
 
 		$emails = $opts['send_emails']
 			/* translators: %s: email address the test emails go to. */
-			? sprintf( __( 'Emails: sent (to %s)', 'checkout-test-lab-for-woocommerce' ), $order->get_billing_email() )
-			: __( 'Emails: not sent', 'checkout-test-lab-for-woocommerce' );
+			? sprintf( __( 'Emails: sent (to %s)', 'qasim-checkout-test-lab-for-woocommerce' ), $order->get_billing_email() )
+			: __( 'Emails: not sent', 'qasim-checkout-test-lab-for-woocommerce' );
 
 		$notes = array();
 		if ( 0.0 === (float) $order->get_total() ) {
-			$notes[] = __( 'The order total was zero, so there was no payment step.', 'checkout-test-lab-for-woocommerce' );
+			$notes[] = __( 'The order total was zero, so there was no payment step.', 'qasim-checkout-test-lab-for-woocommerce' );
 		} elseif ( 'processing' === $opts['result'] && $order->has_status( 'completed' ) ) {
-			$notes[] = __( 'WooCommerce marked this order Completed because it only has downloads. That is normal.', 'checkout-test-lab-for-woocommerce' );
+			$notes[] = __( 'WooCommerce marked this order Completed because it only has downloads. That is normal.', 'qasim-checkout-test-lab-for-woocommerce' );
 		}
 
 		$links = array(
-			array( $order->get_edit_order_url(), __( 'View order', 'checkout-test-lab-for-woocommerce' ) ),
-			array( CTLab_Start::lab_url( '', 'run' ), __( 'Run again', 'checkout-test-lab-for-woocommerce' ) ),
-			array( CTLab_Start::delete_order_url( $order->get_id() ), __( 'Delete this test order', 'checkout-test-lab-for-woocommerce' ) ),
-			array( CTLab_Start::lab_url(), __( 'Go back to Test Lab', 'checkout-test-lab-for-woocommerce' ) ),
+			array( $order->get_edit_order_url(), __( 'View order', 'qasim-checkout-test-lab-for-woocommerce' ) ),
+			array( CTLab_Start::lab_url( '', 'run' ), __( 'Run again', 'qasim-checkout-test-lab-for-woocommerce' ) ),
+			array( CTLab_Start::delete_order_url( $order->get_id() ), __( 'Delete this test order', 'qasim-checkout-test-lab-for-woocommerce' ) ),
+			array( CTLab_Start::lab_url(), __( 'Go back to Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ) ),
 		);
 
 		$html  = '<div class="ctlab-card" role="status">';

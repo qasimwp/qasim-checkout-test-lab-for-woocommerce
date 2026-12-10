@@ -53,7 +53,7 @@ class CTLab_Gateway_Blocks extends AbstractPaymentMethodType {
 			CTLab_Plugin::asset_version( 'assets/gateway-blocks.js' ),
 			true
 		);
-		wp_set_script_translations( 'ctlab-gateway-blocks', 'checkout-test-lab-for-woocommerce' );
+		wp_set_script_translations( 'ctlab-gateway-blocks', 'qasim-checkout-test-lab-for-woocommerce' );
 		return array( 'ctlab-gateway-blocks' );
 	}
 
@@ -64,8 +64,8 @@ class CTLab_Gateway_Blocks extends AbstractPaymentMethodType {
 	 */
 	public function get_payment_method_data() {
 		return array(
-			'title'       => __( 'Test payment (no money moves)', 'checkout-test-lab-for-woocommerce' ),
-			'description' => __( 'No real payment is taken. The result you chose will be applied.', 'checkout-test-lab-for-woocommerce' ),
+			'title'       => __( 'Test payment (no money moves)', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'description' => __( 'No real payment is taken. The result you chose will be applied.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'supports'    => array( 'products' ),
 		);
 	}

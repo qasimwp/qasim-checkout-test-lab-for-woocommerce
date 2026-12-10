@@ -63,7 +63,7 @@ try {
 
 	// Run uninstall.php the way WordPress does: with WP_UNINSTALL_PLUGIN defined.
 	if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-		define( 'WP_UNINSTALL_PLUGIN', 'checkout-test-lab-for-woocommerce/checkout-test-lab-for-woocommerce.php' );
+		define( 'WP_UNINSTALL_PLUGIN', 'qasim-checkout-test-lab-for-woocommerce/qasim-checkout-test-lab-for-woocommerce.php' );
 	}
 	include dirname( __DIR__ ) . '/uninstall.php';
 	wp_cache_flush();

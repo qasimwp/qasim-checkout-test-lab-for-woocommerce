@@ -95,14 +95,14 @@ class CTLab_Store_Check {
 
 		if ( $fails > 0 ) {
 			/* translators: %d: number of problems. */
-			$sentence = sprintf( _n( '%d thing could stop customers paying.', '%d things could stop customers paying.', $fails, 'checkout-test-lab-for-woocommerce' ), $fails );
+			$sentence = sprintf( _n( '%d thing could stop customers paying.', '%d things could stop customers paying.', $fails, 'qasim-checkout-test-lab-for-woocommerce' ), $fails );
 			$status   = 'fail';
 		} elseif ( $warns > 0 ) {
 			/* translators: %d: number of warnings. */
-			$sentence = sprintf( _n( 'Your checkout works, but %d thing deserves a look.', 'Your checkout works, but %d things deserve a look.', $warns, 'checkout-test-lab-for-woocommerce' ), $warns );
+			$sentence = sprintf( _n( 'Your checkout works, but %d thing deserves a look.', 'Your checkout works, but %d things deserve a look.', $warns, 'qasim-checkout-test-lab-for-woocommerce' ), $warns );
 			$status   = 'warn';
 		} else {
-			$sentence = __( 'Your checkout looks ready.', 'checkout-test-lab-for-woocommerce' );
+			$sentence = __( 'Your checkout looks ready.', 'qasim-checkout-test-lab-for-woocommerce' );
 			$status   = 'pass';
 		}
 
@@ -127,7 +127,7 @@ class CTLab_Store_Check {
 			if ( isset( $previous[ $check['code'] ] ) && $previous[ $check['code'] ] !== $check['status'] ) {
 				$changed[] = sprintf(
 					/* translators: 1: check title, 2: new status, 3: old status. */
-					__( '%1$s is now %2$s (was %3$s)', 'checkout-test-lab-for-woocommerce' ),
+					__( '%1$s is now %2$s (was %3$s)', 'qasim-checkout-test-lab-for-woocommerce' ),
 					$check['title'],
 					self::status_label( $check['status'] ),
 					self::status_label( (string) $previous[ $check['code'] ] )
@@ -145,10 +145,10 @@ class CTLab_Store_Check {
 	 */
 	public static function status_label( $status ) {
 		$labels = array(
-			'pass' => __( 'OK', 'checkout-test-lab-for-woocommerce' ),
-			'warn' => __( 'Warning', 'checkout-test-lab-for-woocommerce' ),
-			'fail' => __( 'Fail', 'checkout-test-lab-for-woocommerce' ),
-			'info' => __( 'Info', 'checkout-test-lab-for-woocommerce' ),
+			'pass' => __( 'OK', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'warn' => __( 'Warning', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'fail' => __( 'Fail', 'qasim-checkout-test-lab-for-woocommerce' ),
+			'info' => __( 'Info', 'qasim-checkout-test-lab-for-woocommerce' ),
 		);
 		return isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
 	}
@@ -161,7 +161,7 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_checkout_page() {
-		$fix  = array( __( 'Open page settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'advanced' ) );
+		$fix  = array( __( 'Open page settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'advanced' ) );
 		$id   = (int) wc_get_page_id( 'checkout' );
 		$page = $id > 0 ? get_post( $id ) : null;
 
@@ -169,9 +169,9 @@ class CTLab_Store_Check {
 			return self::result(
 				'checkout_page',
 				'fail',
-				__( 'No checkout page is set', 'checkout-test-lab-for-woocommerce' ),
-				__( 'WooCommerce does not know which page is the checkout, so customers cannot pay.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Choose your checkout page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No checkout page is set', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'WooCommerce does not know which page is the checkout, so customers cannot pay.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Choose your checkout page in WooCommerce > Settings > Advanced.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -179,9 +179,9 @@ class CTLab_Store_Check {
 			return self::result(
 				'checkout_page',
 				'fail',
-				__( 'The checkout page is not published', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Customers cannot open the checkout page, so they cannot pay.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Publish the checkout page in Pages, or choose another page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'The checkout page is not published', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Customers cannot open the checkout page, so they cannot pay.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Publish the checkout page in Pages, or choose another page in WooCommerce > Settings > Advanced.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -189,8 +189,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'checkout_page',
 				'pass',
-				__( 'Checkout page: Block checkout', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Your checkout page is live and uses the Checkout block.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Checkout page: Block checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the Checkout block.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -205,8 +205,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'checkout_page',
 				'pass',
-				__( 'Checkout page: Classic checkout', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Your checkout page is live and uses the classic checkout.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Checkout page: Classic checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the classic checkout.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -214,9 +214,9 @@ class CTLab_Store_Check {
 		return self::result(
 			'checkout_page',
 			'fail',
-			__( 'The checkout page has no checkout form', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Your checkout page has no checkout form, so customers see no way to pay.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Add the Checkout block to that page, or choose the right page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'The checkout page has no checkout form', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Your checkout page has no checkout form, so customers see no way to pay.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Add the Checkout block to that page, or choose the right page in WooCommerce > Settings > Advanced.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -227,7 +227,7 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_cart_page() {
-		$fix  = array( __( 'Open page settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'advanced' ) );
+		$fix  = array( __( 'Open page settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'advanced' ) );
 		$id   = (int) wc_get_page_id( 'cart' );
 		$page = $id > 0 ? get_post( $id ) : null;
 
@@ -235,17 +235,17 @@ class CTLab_Store_Check {
 			return self::result(
 				'cart_page',
 				'fail',
-				$page ? __( 'The cart page is not published', 'checkout-test-lab-for-woocommerce' ) : __( 'No cart page is set', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Customers who open their cart see an error and may not reach the checkout.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Choose a published cart page in WooCommerce > Settings > Advanced.', 'checkout-test-lab-for-woocommerce' ),
+				$page ? __( 'The cart page is not published', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'No cart page is set', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Customers who open their cart see an error and may not reach the checkout.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Choose a published cart page in WooCommerce > Settings > Advanced.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
 		return self::result(
 			'cart_page',
 			'pass',
-			__( 'Cart page is set and published', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Customers can open their cart.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Cart page is set and published', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Customers can open their cart.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'',
 			$fix
 		);
@@ -257,16 +257,16 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_payment_enabled() {
-		$fix     = array( __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
+		$fix     = array( __( 'Open payment settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
 		$enabled = self::enabled_gateways();
 
 		if ( empty( $enabled ) ) {
 			return self::result(
 				'payment_enabled',
 				'fail',
-				__( 'No payment method is switched on', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Customers have no way to pay, so they cannot place an order.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Switch on at least one payment method in WooCommerce > Settings > Payments.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No payment method is switched on', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Customers have no way to pay, so they cannot place an order.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Switch on at least one payment method in WooCommerce > Settings > Payments.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -275,7 +275,7 @@ class CTLab_Store_Check {
 			'payment_enabled',
 			'pass',
 			/* translators: %d: number of payment methods. */
-			sprintf( _n( '%d payment method is switched on', '%d payment methods are switched on', $count, 'checkout-test-lab-for-woocommerce' ), $count ),
+			sprintf( _n( '%d payment method is switched on', '%d payment methods are switched on', $count, 'qasim-checkout-test-lab-for-woocommerce' ), $count ),
 			implode( ', ', wp_list_pluck( $enabled, 'title' ) ),
 			'',
 			$fix
@@ -288,15 +288,15 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_gateway_test_mode() {
-		$fix = array( __( 'Open payment settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
+		$fix = array( __( 'Open payment settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'payments' ) );
 
 		if ( 'production' !== wp_get_environment_type() || self::is_local_host() ) {
 			return self::result(
 				'gateway_test_mode',
 				'info',
-				__( 'Payment test mode: skipped on this local site', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Payment plugins such as Stripe or PayPal have a test mode that uses fake cards. On a local or test site that is normal, so we did not check it.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'On your live store, press Recheck. If a payment method is still in test mode, real customers cannot pay, and we will warn you.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Payment test mode: skipped on this local site', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Payment plugins such as Stripe or PayPal have a test mode that uses fake cards. On a local or test site that is normal, so we did not check it.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'On your live store, press Recheck. If a payment method is still in test mode, real customers cannot pay, and we will warn you.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				array( '', '' )
 			);
 		}
@@ -319,8 +319,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'gateway_test_mode',
 				'pass',
-				__( 'No payment method seems to be in test mode', 'checkout-test-lab-for-woocommerce' ),
-				__( 'None of your payment methods has a test setting switched on.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No payment method seems to be in test mode', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'None of your payment methods has a test setting switched on.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -328,15 +328,15 @@ class CTLab_Store_Check {
 
 		$names = implode( ', ', wp_list_pluck( $suspect, 'title' ) );
 		if ( 1 === count( $suspect ) ) {
-			$fix = array( __( 'Open its settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::gateway( $suspect[0]['id'] ) );
+			$fix = array( __( 'Open its settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::gateway( $suspect[0]['id'] ) );
 		}
 		return self::result(
 			'gateway_test_mode',
 			'warn',
 			/* translators: %s: payment method names. */
-			sprintf( __( 'A payment method may be in test mode: %s', 'checkout-test-lab-for-woocommerce' ), $names ),
-			__( 'Customers may not be able to pay with real cards.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Open the payment method\'s settings and switch off test mode (sometimes called sandbox).', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'A payment method may be in test mode: %s', 'qasim-checkout-test-lab-for-woocommerce' ), $names ),
+			__( 'Customers may not be able to pay with real cards.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Open the payment method\'s settings and switch off test mode (sometimes called sandbox).', 'qasim-checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -347,14 +347,14 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_shipping_coverage() {
-		$fix = array( __( 'Open shipping zones', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'shipping_zones' ) );
+		$fix = array( __( 'Open shipping zones', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'shipping_zones' ) );
 
 		if ( ! wc_shipping_enabled() ) {
 			return self::result(
 				'shipping_coverage',
 				'pass',
-				__( 'Shipping is switched off', 'checkout-test-lab-for-woocommerce' ),
-				__( 'You do not ship anything, so no shipping zones are needed.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Shipping is switched off', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'You do not ship anything, so no shipping zones are needed.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -363,8 +363,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'shipping_coverage',
 				'pass',
-				__( 'No product needs shipping', 'checkout-test-lab-for-woocommerce' ),
-				__( 'All your products are downloads or services, so no shipping zone is needed.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No product needs shipping', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'All your products are downloads or services, so no shipping zone is needed.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -375,8 +375,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'shipping_coverage',
 				'pass',
-				__( 'Every country you sell to has shipping', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Countries without their own zone use your "Locations not covered by your other zones" shipping.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Every country you sell to has shipping', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Countries without their own zone use your "Locations not covered by your other zones" shipping.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -408,8 +408,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'shipping_coverage',
 				'pass',
-				__( 'Every country you sell to has shipping', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Each country you sell to matches one of your shipping zones.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Every country you sell to has shipping', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Each country you sell to matches one of your shipping zones.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -419,16 +419,16 @@ class CTLab_Store_Check {
 		$list  = implode( ', ', array_slice( $uncovered, 0, 5 ) );
 		if ( $total > 5 ) {
 			/* translators: 1: up to five country names, 2: number of other countries. */
-			$list = sprintf( __( '%1$s and %2$d more', 'checkout-test-lab-for-woocommerce' ), $list, $total - 5 );
+			$list = sprintf( __( '%1$s and %2$d more', 'qasim-checkout-test-lab-for-woocommerce' ), $list, $total - 5 );
 		}
 		return self::result(
 			'shipping_coverage',
 			'fail',
 			/* translators: %d: number of countries. */
-			sprintf( _n( '%d country you sell to has no shipping', '%d countries you sell to have no shipping', $total, 'checkout-test-lab-for-woocommerce' ), $total ),
+			sprintf( _n( '%d country you sell to has no shipping', '%d countries you sell to have no shipping', $total, 'qasim-checkout-test-lab-for-woocommerce' ), $total ),
 			/* translators: %s: list of country names. */
-			sprintf( __( 'Customers in %s get no shipping method, so they cannot order products that need shipping.', 'checkout-test-lab-for-woocommerce' ), $list ),
-			__( 'Add these countries to a shipping zone, or add a shipping method to "Locations not covered by your other zones".', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'Customers in %s get no shipping method, so they cannot order products that need shipping.', 'qasim-checkout-test-lab-for-woocommerce' ), $list ),
+			__( 'Add these countries to a shipping zone, or add a shipping method to "Locations not covered by your other zones".', 'qasim-checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -457,10 +457,10 @@ class CTLab_Store_Check {
 			return self::result(
 				'zone_methods',
 				'pass',
-				__( 'Every shipping zone has a shipping method', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Each zone has at least one shipping method switched on.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Every shipping zone has a shipping method', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Each zone has at least one shipping method switched on.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
-				array( __( 'Open shipping zones', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'shipping_zones' ) )
+				array( __( 'Open shipping zones', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'shipping_zones' ) )
 			);
 		}
 
@@ -469,10 +469,10 @@ class CTLab_Store_Check {
 			'zone_methods',
 			'warn',
 			/* translators: %s: shipping zone names. */
-			sprintf( __( 'Shipping zone with no shipping method: %s', 'checkout-test-lab-for-woocommerce' ), $names ),
-			__( 'Customers in this zone cannot choose shipping, so they cannot order products that need shipping.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Add or switch on a shipping method in this zone.', 'checkout-test-lab-for-woocommerce' ),
-			array( __( 'Open this zone', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::zone( $empty[0]['id'] ) )
+			sprintf( __( 'Shipping zone with no shipping method: %s', 'qasim-checkout-test-lab-for-woocommerce' ), $names ),
+			__( 'Customers in this zone cannot choose shipping, so they cannot order products that need shipping.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Add or switch on a shipping method in this zone.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			array( __( 'Open this zone', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::zone( $empty[0]['id'] ) )
 		);
 	}
 
@@ -482,7 +482,7 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_guest_checkout() {
-		$fix    = array( __( 'Open account settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'accounts' ) );
+		$fix    = array( __( 'Open account settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'accounts' ) );
 		$guest  = 'yes' === get_option( 'woocommerce_enable_guest_checkout' );
 		$signup = 'yes' === get_option( 'woocommerce_enable_signup_and_login_from_checkout' );
 
@@ -490,17 +490,17 @@ class CTLab_Store_Check {
 			return self::result(
 				'guest_checkout',
 				'fail',
-				__( 'Only existing customers can check out', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Guest checkout and account creation at checkout are both off, so new customers cannot order.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'In WooCommerce > Settings > Accounts & Privacy, let customers order without an account.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Only existing customers can check out', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Guest checkout and account creation at checkout are both off, so new customers cannot order.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'In WooCommerce > Settings > Accounts & Privacy, let customers order without an account.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
 		return self::result(
 			'guest_checkout',
 			'pass',
-			__( 'New customers can check out', 'checkout-test-lab-for-woocommerce' ),
-			$guest ? __( 'Guest checkout is on.', 'checkout-test-lab-for-woocommerce' ) : __( 'Customers can create an account at checkout.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'New customers can check out', 'qasim-checkout-test-lab-for-woocommerce' ),
+			$guest ? __( 'Guest checkout is on.', 'qasim-checkout-test-lab-for-woocommerce' ) : __( 'Customers can create an account at checkout.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'',
 			$fix
 		);
@@ -512,7 +512,7 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_store_basics() {
-		$fix      = array( __( 'Open general settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'general' ) );
+		$fix      = array( __( 'Open general settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'general' ) );
 		$country  = (string) get_option( 'woocommerce_default_country', '' );
 		$currency = (string) get_option( 'woocommerce_currency', '' );
 
@@ -520,9 +520,9 @@ class CTLab_Store_Check {
 			return self::result(
 				'store_basics',
 				'fail',
-				__( 'Store country or currency is missing', 'checkout-test-lab-for-woocommerce' ),
-				__( 'WooCommerce needs both to work out prices, tax and shipping.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Set the store country and currency in WooCommerce > Settings > General.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Store country or currency is missing', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'WooCommerce needs both to work out prices, tax and shipping.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Set the store country and currency in WooCommerce > Settings > General.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
@@ -530,17 +530,17 @@ class CTLab_Store_Check {
 			return self::result(
 				'store_basics',
 				'warn',
-				__( 'Store address is empty', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Some payment, tax and shipping services need your store address.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Fill in the store address in WooCommerce > Settings > General.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Store address is empty', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Some payment, tax and shipping services need your store address.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Fill in the store address in WooCommerce > Settings > General.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
 		return self::result(
 			'store_basics',
 			'pass',
-			__( 'Store country, currency and address are set', 'checkout-test-lab-for-woocommerce' ),
-			__( 'The basic store details are filled in.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Store country, currency and address are set', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'The basic store details are filled in.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'',
 			$fix
 		);
@@ -552,14 +552,14 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_tax_rates() {
-		$fix = array( __( 'Open tax settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'tax' ) );
+		$fix = array( __( 'Open tax settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'tax' ) );
 
 		if ( ! wc_tax_enabled() ) {
 			return self::result(
 				'tax_rates',
 				'pass',
-				__( 'Taxes are switched off', 'checkout-test-lab-for-woocommerce' ),
-				__( 'No tax rates are needed.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Taxes are switched off', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'No tax rates are needed.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				$fix
 			);
@@ -573,8 +573,8 @@ class CTLab_Store_Check {
 					return self::result(
 						'tax_rates',
 						'pass',
-						__( 'A tax rate matches your store country', 'checkout-test-lab-for-woocommerce' ),
-						__( 'Taxes are on and at least one rate applies in your store country.', 'checkout-test-lab-for-woocommerce' ),
+						__( 'A tax rate matches your store country', 'qasim-checkout-test-lab-for-woocommerce' ),
+						__( 'Taxes are on and at least one rate applies in your store country.', 'qasim-checkout-test-lab-for-woocommerce' ),
 						'',
 						$fix
 					);
@@ -588,10 +588,10 @@ class CTLab_Store_Check {
 			'tax_rates',
 			'warn',
 			/* translators: %s: country name. */
-			sprintf( __( 'No tax rate for %s', 'checkout-test-lab-for-woocommerce' ), $name ),
+			sprintf( __( 'No tax rate for %s', 'qasim-checkout-test-lab-for-woocommerce' ), $name ),
 			/* translators: %s: country name. */
-			sprintf( __( 'Taxes are on, but no tax rate matches your store country (%s), so no tax is charged there.', 'checkout-test-lab-for-woocommerce' ), $name ),
-			__( 'Add a tax rate in WooCommerce > Settings > Tax, or switch taxes off.', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'Taxes are on, but no tax rate matches your store country (%s), so no tax is charged there.', 'qasim-checkout-test-lab-for-woocommerce' ), $name ),
+			__( 'Add a tax rate in WooCommerce > Settings > Tax, or switch taxes off.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			$fix
 		);
 	}
@@ -615,9 +615,9 @@ class CTLab_Store_Check {
 				return self::result(
 					'purchasable_product',
 					'pass',
-					__( 'You have products customers can buy', 'checkout-test-lab-for-woocommerce' ),
+					__( 'You have products customers can buy', 'qasim-checkout-test-lab-for-woocommerce' ),
 					/* translators: %s: product name. */
-					sprintf( __( 'For example "%s" is live, in stock and has a price.', 'checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $product->get_name() ) ),
+					sprintf( __( 'For example "%s" is live, in stock and has a price.', 'qasim-checkout-test-lab-for-woocommerce' ), wp_strip_all_tags( $product->get_name() ) ),
 					'',
 					array( '', '' )
 				);
@@ -626,10 +626,10 @@ class CTLab_Store_Check {
 		return self::result(
 			'purchasable_product',
 			'fail',
-			__( 'No product can be bought', 'checkout-test-lab-for-woocommerce' ),
-			__( 'No product is live, in stock and priced, so customers have nothing to buy.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Publish a product with a price and stock.', 'checkout-test-lab-for-woocommerce' ),
-			array( __( 'Add a product', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'add_product' ) )
+			__( 'No product can be bought', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'No product is live, in stock and priced, so customers have nothing to buy.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Publish a product with a price and stock.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			array( __( 'Add a product', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'add_product' ) )
 		);
 	}
 
@@ -639,15 +639,15 @@ class CTLab_Store_Check {
 	 * @return array
 	 */
 	private static function check_https() {
-		$fix = array( __( 'Open general settings', 'checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'general' ) );
+		$fix = array( __( 'Open general settings', 'qasim-checkout-test-lab-for-woocommerce' ), CTLab_Fix_Links::url( 'general' ) );
 
 		if ( self::is_local_host() ) {
 			return self::result(
 				'https',
 				'info',
-				__( 'HTTPS: skipped on this local site', 'checkout-test-lab-for-woocommerce' ),
-				__( 'HTTPS keeps customer details private. Local sites usually do not have it, so we did not check.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'On your live store, press Recheck. Your checkout should start with https://.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'HTTPS: skipped on this local site', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'HTTPS keeps customer details private. Local sites usually do not have it, so we did not check.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'On your live store, press Recheck. Your checkout should start with https://.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				array( '', '' )
 			);
 		}
@@ -655,17 +655,17 @@ class CTLab_Store_Check {
 			return self::result(
 				'https',
 				'warn',
-				__( 'Checkout is not on HTTPS', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Browsers warn customers on pages without HTTPS, and many payment methods will not work.', 'checkout-test-lab-for-woocommerce' ),
-				__( 'Ask your web host to switch on HTTPS, then use https:// in Settings > General.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'Checkout is not on HTTPS', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Browsers warn customers on pages without HTTPS, and many payment methods will not work.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Ask your web host to switch on HTTPS, then use https:// in Settings > General.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				$fix
 			);
 		}
 		return self::result(
 			'https',
 			'pass',
-			__( 'Checkout uses HTTPS', 'checkout-test-lab-for-woocommerce' ),
-			__( 'The checkout address starts with https://.', 'checkout-test-lab-for-woocommerce' ),
+			__( 'Checkout uses HTTPS', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'The checkout address starts with https://.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'',
 			$fix
 		);
@@ -682,8 +682,8 @@ class CTLab_Store_Check {
 			return self::result(
 				'cache_plugin',
 				'pass',
-				__( 'No page cache detected', 'checkout-test-lab-for-woocommerce' ),
-				__( 'No known page-cache plugin is active.', 'checkout-test-lab-for-woocommerce' ),
+				__( 'No page cache detected', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'No known page-cache plugin is active.', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'',
 				array( '', '' )
 			);
@@ -692,9 +692,9 @@ class CTLab_Store_Check {
 			'cache_plugin',
 			'info',
 			/* translators: %s: cache plugin name or "WP_CACHE". */
-			sprintf( __( 'Page cache detected: %s', 'checkout-test-lab-for-woocommerce' ), $found ),
-			__( 'A cached cart or checkout page can show the wrong cart or old prices.', 'checkout-test-lab-for-woocommerce' ),
-			__( 'Make sure Cart, Checkout and My account pages are excluded from caching.', 'checkout-test-lab-for-woocommerce' ),
+			sprintf( __( 'Page cache detected: %s', 'qasim-checkout-test-lab-for-woocommerce' ), $found ),
+			__( 'A cached cart or checkout page can show the wrong cart or old prices.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Make sure Cart, Checkout and My account pages are excluded from caching.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			array( '', '' )
 		);
 	}

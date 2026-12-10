@@ -18,10 +18,10 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 	 */
 	public function __construct() {
 		$this->id                 = 'ctlab_test';
-		$this->method_title       = __( 'Checkout Test Lab', 'checkout-test-lab-for-woocommerce' );
-		$this->method_description = __( 'Checkout Test Lab manages this payment method. Only you can see it, and only during a test.', 'checkout-test-lab-for-woocommerce' );
-		$this->title              = __( 'Test payment (no money moves)', 'checkout-test-lab-for-woocommerce' );
-		$this->description        = __( 'No real payment is taken. The result you chose will be applied.', 'checkout-test-lab-for-woocommerce' );
+		$this->method_title       = __( 'Checkout Test Lab', 'qasim-checkout-test-lab-for-woocommerce' );
+		$this->method_description = __( 'Checkout Test Lab manages this payment method. Only you can see it, and only during a test.', 'qasim-checkout-test-lab-for-woocommerce' );
+		$this->title              = __( 'Test payment (no money moves)', 'qasim-checkout-test-lab-for-woocommerce' );
+		$this->description        = __( 'No real payment is taken. The result you chose will be applied.', 'qasim-checkout-test-lab-for-woocommerce' );
 		$this->has_fields         = false;
 		$this->supports           = array( 'products' );
 		$this->form_fields        = array();
@@ -68,11 +68,11 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 	 */
 	public function admin_options() {
 		echo '<h2>' . esc_html( $this->get_method_title() ) . '</h2>';
-		echo '<p><strong>' . esc_html__( 'Managed automatically.', 'checkout-test-lab-for-woocommerce' ) . '</strong> ' . esc_html( $this->get_method_description() ) . '</p>';
+		echo '<p><strong>' . esc_html__( 'Managed automatically.', 'qasim-checkout-test-lab-for-woocommerce' ) . '</strong> ' . esc_html( $this->get_method_description() ) . '</p>';
 		printf(
 			'<p><a class="button" href="%1$s">%2$s</a></p>',
 			esc_url( admin_url( 'admin.php?page=ctlab' ) ),
-			esc_html__( 'Open Test Lab', 'checkout-test-lab-for-woocommerce' )
+			esc_html__( 'Open Test Lab', 'qasim-checkout-test-lab-for-woocommerce' )
 		);
 		// Hide the Save button WooCommerce prints under gateway settings.
 		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's own global (html-admin-settings.php:180); the name cannot be prefixed.
@@ -108,19 +108,19 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 			|| null === $session
 			|| (int) $order->get_customer_id() !== get_current_user_id()
 		) {
-			wc_add_notice( __( 'This test payment only works during a test. Start one in WooCommerce > Test Lab.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This test payment only works during a test. Start one in WooCommerce > Test Lab.', 'qasim-checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 
 		// Only an order placed at checkout during this test may become a test order (for example, not an
 		// older unpaid order sent here from its "Pay for order" page). Leave any other order exactly as it is.
 		if ( ! CTLab_Orders::is_eligible_for_session( $order, $session, $this->id ) ) {
-			wc_add_notice( __( 'This order was not created by the current test, so it was left alone.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This order was not created by the current test, so it was left alone.', 'qasim-checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 
 		CTLab_Orders::flag( $order, $session );
-		$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'checkout-test-lab-for-woocommerce' ) );
+		$order->set_payment_method_title( __( 'Test payment (Checkout Test Lab)', 'qasim-checkout-test-lab-for-woocommerce' ) );
 		$order->save();
 		CTLab_Session::set_order_id( $order->get_id() );
 
@@ -128,7 +128,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 
 		if ( ! $paid ) {
 			// Failed result: the session stays live so the tester can try again or end the test.
-			wc_add_notice( __( 'This test payment was refused because you chose the "Fails" result. No real money was involved.', 'checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This test payment was refused because you chose the "Fails" result. No real money was involved.', 'qasim-checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 

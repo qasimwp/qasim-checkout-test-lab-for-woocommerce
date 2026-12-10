@@ -1,5 +1,5 @@
 @echo off
-rem DEV ONLY. Builds checkout-test-lab-for-woocommerce.zip for WordPress.org.
+rem DEV ONLY. Builds qasim-checkout-test-lab-for-woocommerce.zip for WordPress.org.
 rem
 rem Run from the plugin folder:
 rem   cd /d D:\xampp\htdocs\demo\wp-content\plugins\checkout-test-lab-for-woocommerce
@@ -21,7 +21,7 @@ if not exist "%TAR%" (
 	exit /b 1
 )
 
-set SLUG=checkout-test-lab-for-woocommerce
+set SLUG=qasim-checkout-test-lab-for-woocommerce
 set ZIP=%SLUG%.zip
 if /i "%~1"=="--dev" set ZIP=%SLUG%-DEV-NOT-FOR-SUBMISSION.zip
 
