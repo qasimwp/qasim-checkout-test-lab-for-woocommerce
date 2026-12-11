@@ -749,6 +749,68 @@
 	margin-block: 12px 4px;
 }
 
+/* Help tab developer card. */
+
+.ctlab .ctlab-dev__head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-block: 4px 10px;
+}
+
+.ctlab .ctlab-dev__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 50%;
+	background: var(--ctlab-brand);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.ctlab .ctlab-dev__identity {
+	min-inline-size: 0;
+}
+
+.ctlab .ctlab-dev__identity h3 {
+	margin-block: 0 2px;
+}
+
+.ctlab .ctlab-dev__role {
+	margin: 0;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.ctlab .ctlab-dev__bio {
+	margin-block: 0 10px;
+}
+
+.ctlab .ctlab-dev__other {
+	margin-block-start: 12px;
+	padding-block-start: 12px;
+	border-block-start: 1px solid #dcdcde;
+}
+
+.ctlab .ctlab-dev__other p {
+	margin-block: 0 4px;
+}
+
+.ctlab .ctlab-dev__other-desc {
+	color: #50575e;
+}
+
+.ctlab .ctlab-dev__version {
+	margin-block: 12px 0;
+	color: #50575e;
+	font-size: 12px;
+}
+
 @media (max-width: 782px) {
 	.ctlab .ctlab-helptab__grid {
 		grid-template-columns: minmax(0, 1fr);

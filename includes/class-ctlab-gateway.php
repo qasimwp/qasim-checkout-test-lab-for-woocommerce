@@ -72,7 +72,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 		printf(
 			'<p><a class="button" href="%1$s">%2$s</a></p>',
 			esc_url( admin_url( 'admin.php?page=ctlab' ) ),
-			esc_html__( 'Open Test Lab', 'qasim-checkout-test-lab-for-woocommerce' )
+			esc_html__( 'Open Test Checkout', 'qasim-checkout-test-lab-for-woocommerce' )
 		);
 		// Hide the Save button WooCommerce prints under gateway settings.
 		$GLOBALS['hide_save_button'] = true; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's own global (html-admin-settings.php:180); the name cannot be prefixed.
@@ -108,7 +108,7 @@ class CTLab_Gateway extends WC_Payment_Gateway {
 			|| null === $session
 			|| (int) $order->get_customer_id() !== get_current_user_id()
 		) {
-			wc_add_notice( __( 'This test payment only works during a test. Start one in WooCommerce > Test Lab.', 'qasim-checkout-test-lab-for-woocommerce' ), 'error' );
+			wc_add_notice( __( 'This test payment only works during a test. Start one in WooCommerce > Test Checkout.', 'qasim-checkout-test-lab-for-woocommerce' ), 'error' );
 			return array( 'result' => 'failure' );
 		}
 

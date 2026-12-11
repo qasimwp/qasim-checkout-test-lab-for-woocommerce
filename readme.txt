@@ -1,28 +1,30 @@
-=== Qasim Checkout Test Lab for WooCommerce ===
+=== Qasim Checkout Test Lab – Test Orders for WooCommerce ===
 Contributors: qasimwp
-Tags: woocommerce, testing, checkout, payment gateway, shipping
+Tags: woocommerce, checkout, shipping, testing, payment gateway
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Place safe test orders in one click and see why a shipping or payment method is missing from your WooCommerce checkout.
+Place a WooCommerce test order with a built-in test payment method. Check order statuses and emails, and find checkout and shipping problems.
 
 == Description ==
 
-Find checkout problems before your customers do.
+**Place a test order in WooCommerce without a real card or a payment provider account.**
 
-Checkout Test Lab gives you a private test checkout that works like the real one. Choose a product, a customer and what the payment should do. You then go straight to your normal checkout page, classic or block, with a test payment method that only you can see. No money moves and your customers are not affected.
+Checkout Test Lab adds a private test payment method that only you can see. Start a test from your dashboard, then place the order on your normal checkout page, classic or block. No money moves and your customers do not see anything different.
 
-It also answers the questions WooCommerce leaves you to guess: why a shipping method is not showing for an address, and which store settings could stop people paying.
+Choose what the payment should do: Processing, Completed, On hold, Pending payment, Failed, Cancelled or Refunded.
+
+It also helps you find checkout problems: why a shipping method is not showing for an address, and which store settings could stop people paying.
 
 = What you can do =
 
-**Place a test order in one click**
-Choose the result you want to test: Processing, Completed, On hold, Pending payment, Failed, Cancelled or Refunded. Then check the order status, emails, stock and error messages exactly as a real order would trigger them.
+**Place a WooCommerce test order**
+Choose a product, who is buying and the result you want to test. Then check the order status, emails, stock and error messages that follow.
 
 **Preview what a customer would see**
 Enter a cart and an address to see which shipping methods appear and why each missing one is hidden, for example a free-shipping minimum that was not met, a method switched off in its zone, or an address that matches no shipping zone. No order is placed. Preview also lists your payment methods and whether each one is switched on.
@@ -35,7 +37,7 @@ Every test order is clearly marked and listed in one place. Delete one, delete t
 
 = How a test works =
 
-1. Go to WooCommerce > Test Lab.
+1. Go to WooCommerce > Test Checkout.
 2. Choose a product, who is buying and what the payment should do.
 3. Press Start test checkout and place the order as a customer would.
 4. A result card on the order confirmation page shows what happened.
@@ -57,21 +59,40 @@ A test ends by itself after one order or 30 minutes.
 * Test orders are real WooCommerce orders under your account, so they appear in reports until they are deleted.
 * If your cart and checkout pages are cached, tests may not behave correctly. The Checkout check warns you about this.
 * It does not monitor real customer orders.
-* The Help tab links to the documentation and support forum, and shows developer links that you can switch off under More options on the Test checkout tab.
+* The Help tab has a few plain links to WordPress.org. See External services below.
+
+== External services ==
+
+This plugin does not connect to any external or third-party service. It makes no remote requests, loads no remote files, and sends no data about your site, store or customers anywhere.
+
+The Help tab shows these plain links to WordPress.org:
+
+* Documentation: https://wordpress.org/plugins/qasim-checkout-test-lab-for-woocommerce/
+* Support forum: https://wordpress.org/support/plugin/qasim-checkout-test-lab-for-woocommerce/
+* Developer profile: https://profiles.wordpress.org/qasimwp/
+* The developer's other free plugin, Qasim PHP Upgrade Check & Guard: https://wordpress.org/plugins/qasim-php-upgrade-check-guard/
+
+Nothing is loaded from these links. A page opens only if you click a link, and the WordPress.org privacy policy then applies: https://wordpress.org/about/privacy/
+
+You can hide the developer profile and other plugin links by switching off Show developer links under More options on the Test checkout tab.
 
 == Installation ==
 
 1. Install and activate WooCommerce.
-2. Install and activate Qasim Checkout Test Lab for WooCommerce.
-3. Go to WooCommerce > Test Lab and press Start test checkout.
+2. Install and activate Qasim Checkout Test Lab – Test Orders for WooCommerce.
+3. Go to WooCommerce > Test Checkout and press Start test checkout.
 
 No setup is needed. The first test works with the default settings.
 
 == Frequently Asked Questions ==
 
-= How do I test my WooCommerce checkout without paying? =
+= How do I place a test order in WooCommerce without paying? =
 
-Open WooCommerce > Test Lab, choose a product and what the payment should do, and press Start test checkout. You will see your normal checkout with a test payment method.
+Open WooCommerce > Test Checkout, choose a product and what the payment should do, and press Start test checkout. You will see your normal checkout with a test payment method. Place the order as a customer would.
+
+= Do I need to set up Stripe or PayPal test mode? =
+
+No. The plugin has its own test payment method. To check that Stripe, PayPal or another provider works, use that provider's own test mode.
 
 = Can customers see the test payment method? =
 
@@ -119,6 +140,13 @@ No. Everything stays on your site.
 6. The test-mode notice shown at checkout during a test.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fixed a false missing checkout form error on some page builder checkouts.
+* Clearer plugin name, description and page heading.
+* The WooCommerce menu item is now called Test Checkout.
+* Redesigned developer card on the Help tab, with a link to another free plugin by the same developer.
+* Tested up to WordPress 7.2.
 
 = 1.0.0 =
 * First release.

@@ -1385,13 +1385,39 @@
 			] )
 		] );
 
-		/* translators: %s: developer name. */
-		developerCard = helpCard( sprintf( __( 'Built by %s', 'qasim-checkout-test-lab-for-woocommerce' ), 'Muhammad Qasim' ), [
-			el( 'p', { text: __( 'Find my other plugins on my WordPress.org profile.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
+		var versionText = data.version || ( data.env && data.env.plugin ) || '';
+		var devChildren = [
+			el( 'div', { className: 'ctlab-dev__head' }, [
+				el( 'span', { className: 'ctlab-dev__badge', 'aria-hidden': 'true', text: 'MQ' } ),
+				el( 'div', { className: 'ctlab-dev__identity' }, [
+					el( 'h3', { text: 'Muhammad Qasim' } ),
+					el( 'p', { className: 'ctlab-dev__role', text: __( 'WordPress developer', 'qasim-checkout-test-lab-for-woocommerce' ) } )
+				] )
+			] ),
+			el( 'p', { className: 'ctlab-dev__bio', text: __( 'I have built WordPress plugins, themes and WooCommerce integrations for over 10 years. I built Checkout Test Lab so store owners can place safe test orders and find checkout problems without guesswork.', 'qasim-checkout-test-lab-for-woocommerce' ) } ),
 			helpButtons( [
 				externalLink( data.developerUrl, __( 'View profile on WordPress.org', 'qasim-checkout-test-lab-for-woocommerce' ), 'button' )
+			] ),
+			el( 'div', { className: 'ctlab-dev__other' }, [
+				el( 'p', { className: 'ctlab-dev__other-line' }, [
+					__( 'My other free plugin:', 'qasim-checkout-test-lab-for-woocommerce' ) + ' ',
+					el( 'strong', {}, [
+						externalLink( data.otherPluginUrl, __( 'Qasim PHP Upgrade Check & Guard', 'qasim-checkout-test-lab-for-woocommerce' ) )
+					] )
+				] ),
+				el( 'p', { className: 'ctlab-dev__other-desc', text: __( 'Check which plugins and themes may break before you upgrade PHP.', 'qasim-checkout-test-lab-for-woocommerce' ) } )
 			] )
-		], 'ctlab-helptab__card--wide' );
+		];
+		if ( versionText ) {
+			devChildren.push(
+				el( 'p', {
+					className: 'ctlab-dev__version',
+					/* translators: %s: plugin version number. */
+					text: sprintf( __( 'Version %s', 'qasim-checkout-test-lab-for-woocommerce' ), versionText )
+				} )
+			);
+		}
+		developerCard = el( 'section', { className: 'ctlab-helptab__card ctlab-helptab__card--wide ctlab-dev' }, devChildren );
 		developerCard.hidden = ! state.showHelpLink;
 
 		return el( 'div', { className: 'ctlab-helptab' }, [
@@ -1427,7 +1453,7 @@
 			app.appendChild( noticeBox( notice[ 0 ], notice[ 1 ] ) );
 		}
 
-		var nav = el( 'nav', { className: 'nav-tab-wrapper', 'aria-label': __( 'Test Lab sections', 'qasim-checkout-test-lab-for-woocommerce' ) } );
+		var nav = el( 'nav', { className: 'nav-tab-wrapper', 'aria-label': __( 'Checkout Test Lab sections', 'qasim-checkout-test-lab-for-woocommerce' ) } );
 		TABS.forEach( function ( tab ) {
 			tabLinks[ tab.id ] = el( 'a', { href: '#' + tab.id, className: 'nav-tab', text: tab.label } );
 			nav.appendChild( tabLinks[ tab.id ] );

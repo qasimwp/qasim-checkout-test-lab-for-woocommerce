@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:          Qasim Checkout Test Lab for WooCommerce
- * Description:          Test your WooCommerce checkout in one click, and find out why a shipping or payment method is missing, before a customer does.
- * Version:              1.0.0
+ * Plugin Name:          Qasim Checkout Test Lab – Test Orders for WooCommerce
+ * Description:          Place WooCommerce test orders with a built-in test payment method. Check order statuses, emails, and checkout or shipping problems.
+ * Version:              1.0.1
  * Requires at least:    6.5
  * Requires PHP:         8.0
  * Requires Plugins:     woocommerce
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CTLAB_VERSION', '1.0.0' );
+define( 'CTLAB_VERSION', '1.0.1' );
 define( 'CTLAB_FILE', __FILE__ );
 define( 'CTLAB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CTLAB_URL', plugin_dir_url( __FILE__ ) );

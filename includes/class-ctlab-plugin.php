@@ -67,7 +67,7 @@ class CTLab_Plugin {
 			return;
 		}
 		wp_add_privacy_policy_content(
-			__( 'Qasim Checkout Test Lab for WooCommerce', 'qasim-checkout-test-lab-for-woocommerce' ),
+			__( 'Qasim Checkout Test Lab – Test Orders for WooCommerce', 'qasim-checkout-test-lab-for-woocommerce' ),
 			wp_kses_post( wpautop( __( 'Checkout Test Lab stores test-customer details you enter and test orders you create on your own site only. It sends no data anywhere.', 'qasim-checkout-test-lab-for-woocommerce' ) ) )
 		);
 	}

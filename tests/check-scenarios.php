@@ -251,10 +251,55 @@ ctlab_scenario(
 );
 ctlab_scenario(
 	function () {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp Divi checkout', 'post_content' => '[et_pb_section][et_pb_row][et_pb_column][et_pb_wc_checkout_billing][/et_pb_wc_checkout_billing][et_pb_wc_checkout_payment_info _builder_version="4.27.0"][/et_pb_wc_checkout_payment_info][/et_pb_column][/et_pb_row][/et_pb_section]' ) );
+		update_post_meta( $id, '_et_pb_use_builder', 'on' );
+		ctlab_track_post( $id );
+		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
+		ctlab_expect( 'Divi with payment module -> pass', 'checkout_page', 'pass', 'Divi checkout' );
+	}
+);
+ctlab_scenario(
+	function () {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp Divi billing only', 'post_content' => '[et_pb_section][et_pb_row][et_pb_column][et_pb_wc_checkout_billing][/et_pb_wc_checkout_billing][/et_pb_column][/et_pb_row][/et_pb_section]' ) );
+		update_post_meta( $id, '_et_pb_use_builder', 'on' );
+		ctlab_track_post( $id );
+		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
+		ctlab_expect( 'Divi with billing only -> warn', 'checkout_page', 'warn', 'We could not confirm the checkout form' );
+	}
+);
+ctlab_scenario(
+	function () {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp Elementor checkout', 'post_content' => '' ) );
+		update_post_meta( $id, '_elementor_edit_mode', 'builder' );
+		update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( array( array( 'id' => 'sec1', 'elType' => 'section', 'elements' => array( array( 'id' => 'col1', 'elType' => 'column', 'elements' => array( array( 'id' => 'w1', 'elType' => 'widget', 'widgetType' => 'woocommerce-checkout-page', 'settings' => array() ) ) ) ) ) ) ) ) );
+		ctlab_track_post( $id );
+		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
+		ctlab_expect( 'Elementor with checkout widget -> pass', 'checkout_page', 'pass', 'Elementor checkout' );
+	}
+);
+ctlab_scenario(
+	function () {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp unknown builder page', 'post_content' => '<!-- wp:divi/section --><div class="et_pb_section"></div><!-- /wp:divi/section -->' ) );
+		ctlab_track_post( $id );
+		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
+		ctlab_expect( 'unknown builder page (Divi 5 block) -> warn', 'checkout_page', 'warn', 'We could not confirm the checkout form' );
+	}
+);
+ctlab_scenario(
+	function () {
+		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp Beaver Builder page', 'post_content' => '' ) );
+		update_post_meta( $id, '_fl_builder_enabled', '1' );
+		ctlab_track_post( $id );
+		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
+		ctlab_expect( 'unknown builder page (Beaver Builder) -> warn', 'checkout_page', 'warn', 'We could not confirm the checkout form' );
+	}
+);
+ctlab_scenario(
+	function () {
 		$id = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'CTLab temp empty page', 'post_content' => 'Hello' ) );
 		ctlab_track_post( $id );
 		ctlab_set_option( 'woocommerce_checkout_page_id', $id );
-		ctlab_expect( 'page without a checkout form -> fail', 'checkout_page', 'fail', 'no checkout form' );
+		ctlab_expect( 'plain page with no form -> fail', 'checkout_page', 'fail', 'no checkout form' );
 	}
 );
 ctlab_scenario(

@@ -13,9 +13,10 @@ defined( 'ABSPATH' ) || exit;
 class CTLab_Admin {
 
 	// Help tab links. Only shown as links; nothing is fetched from them.
-	const DOCS_URL      = 'https://wordpress.org/plugins/qasim-checkout-test-lab-for-woocommerce/';
-	const FORUM_URL     = 'https://wordpress.org/support/plugin/qasim-checkout-test-lab-for-woocommerce/';
-	const DEVELOPER_URL = 'https://profiles.wordpress.org/qasimwp/';
+	const DOCS_URL         = 'https://wordpress.org/plugins/qasim-checkout-test-lab-for-woocommerce/';
+	const FORUM_URL        = 'https://wordpress.org/support/plugin/qasim-checkout-test-lab-for-woocommerce/';
+	const DEVELOPER_URL    = 'https://profiles.wordpress.org/qasimwp/';
+	const OTHER_PLUGIN_URL = 'https://wordpress.org/plugins/qasim-php-upgrade-check-guard/';
 
 	/**
 	 * Hook suffix returned by add_submenu_page().
@@ -38,15 +39,15 @@ class CTLab_Admin {
 	}
 
 	/**
-	 * Add WooCommerce > Test Lab.
+	 * Add WooCommerce > Test Checkout.
 	 *
 	 * @return void
 	 */
 	public static function menu() {
 		$suffix            = add_submenu_page(
 			'woocommerce',
-			__( 'Checkout Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ), // Browser tab title.
-			__( 'Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ),          // Menu label: short on purpose.
+			__( 'Checkout Test Lab – Test Orders', 'qasim-checkout-test-lab-for-woocommerce' ), // Browser tab title.
+			__( 'Test Checkout', 'qasim-checkout-test-lab-for-woocommerce' ),                   // Menu label: short on purpose.
 			'manage_woocommerce',
 			'ctlab',
 			array( __CLASS__, 'render' )
@@ -55,7 +56,7 @@ class CTLab_Admin {
 	}
 
 	/**
-	 * "Open Test Lab" link in the plugin's row on the Plugins screen.
+	 * "Open Test Checkout" link in the plugin's row on the Plugins screen.
 	 *
 	 * @param string[] $links Action links.
 	 * @return string[]
@@ -64,14 +65,14 @@ class CTLab_Admin {
 		if ( current_user_can( 'manage_woocommerce' ) ) {
 			array_unshift(
 				$links,
-				sprintf( '<a href="%1$s">%2$s</a>', esc_url( CTLab_Start::lab_url() ), esc_html__( 'Open Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ) )
+				sprintf( '<a href="%1$s">%2$s</a>', esc_url( CTLab_Start::lab_url() ), esc_html__( 'Open Test Checkout', 'qasim-checkout-test-lab-for-woocommerce' ) )
 			);
 		}
 		return $links;
 	}
 
 	/**
-	 * One notice, on the Plugins screen only, until the user dismisses it or opens Test Lab.
+	 * One notice, on the Plugins screen only, until the user dismisses it or opens Test Checkout.
 	 *
 	 * @return void
 	 */
@@ -83,7 +84,7 @@ class CTLab_Admin {
 		$dismiss_url = wp_nonce_url( admin_url( 'admin-post.php?action=ctlab_dismiss_notice' ), 'ctlab_dismiss_notice' );
 		$message     = sprintf(
 			/* translators: 1: opening link tag, 2: closing link tag. */
-			esc_html__( 'Checkout Test Lab is ready. %1$sOpen Test Lab%2$s to run your first test.', 'qasim-checkout-test-lab-for-woocommerce' ),
+			esc_html__( 'Checkout Test Lab is ready. %1$sOpen Test Checkout%2$s to run your first test.', 'qasim-checkout-test-lab-for-woocommerce' ),
 			'<a href="' . esc_url( CTLab_Start::lab_url() ) . '">',
 			'</a>'
 		);
@@ -120,16 +121,16 @@ class CTLab_Admin {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			return;
 		}
-		// Once the user has opened Test Lab, the Plugins-screen notice has done its job.
+		// Once the user has opened Test Checkout, the Plugins-screen notice has done its job.
 		if ( ! CTLab_Settings::is_dismissed( 'plugins_notice' ) ) {
 			CTLab_Settings::dismiss( 'plugins_notice' );
 		}
 		echo '<div class="wrap ctlab" id="ctlab-app">';
-		echo '<h1>' . esc_html__( 'Checkout Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ) . '</h1>';
-		echo '<p class="description">' . esc_html__( 'Test your checkout, see why a shipping or payment method is missing, and check your store settings.', 'qasim-checkout-test-lab-for-woocommerce' ) . '</p>';
+		echo '<h1>' . esc_html__( 'Checkout Test Lab – Test Orders', 'qasim-checkout-test-lab-for-woocommerce' ) . '</h1>';
+		echo '<p class="description">' . esc_html__( 'Place safe test orders without a real payment gateway, see why a shipping or payment method is missing, and check your store settings.', 'qasim-checkout-test-lab-for-woocommerce' ) . '</p>';
 		// WordPress moves admin notices below this marker, so they sit under the line above.
 		echo '<hr class="wp-header-end">';
-		echo '<noscript><div class="notice notice-error"><p>' . esc_html__( 'Test Lab needs JavaScript. Turn it on in your browser and reload this page.', 'qasim-checkout-test-lab-for-woocommerce' ) . '</p></div></noscript>';
+		echo '<noscript><div class="notice notice-error"><p>' . esc_html__( 'Checkout Test Lab needs JavaScript. Turn it on in your browser and reload this page.', 'qasim-checkout-test-lab-for-woocommerce' ) . '</p></div></noscript>';
 		echo '</div>';
 	}
 
@@ -165,16 +166,16 @@ class CTLab_Admin {
 		$notice = isset( $_GET['ctlab_notice'] ) ? sanitize_key( wp_unslash( $_GET['ctlab_notice'] ) ) : '';
 
 		return array(
-			'settings'      => CTLab_Rest::public_settings( $settings ),
-			'me'            => array(
+			'settings'       => CTLab_Rest::public_settings( $settings ),
+			'me'             => array(
 				'label'    => '' !== $name ? $name : $me['email'],
 				'country'  => $me['country'],
 				'state'    => $me['state'],
 				'postcode' => $me['postcode'],
 			),
-			'results'       => CTLab_Results::all(),
-			'groups'        => CTLab_Results::groups(),
-			'autoRemove'    => array(
+			'results'        => CTLab_Results::all(),
+			'groups'         => CTLab_Results::groups(),
+			'autoRemove'     => array(
 				array(
 					'value' => 0,
 					'label' => __( 'Never', 'qasim-checkout-test-lab-for-woocommerce' ),
@@ -192,24 +193,26 @@ class CTLab_Admin {
 					'label' => __( '30 days', 'qasim-checkout-test-lab-for-woocommerce' ),
 				),
 			),
-			'countries'     => self::countries(),
-			'states'        => self::states(),
-			'checkoutType'  => has_block( 'woocommerce/checkout', wc_get_page_id( 'checkout' ) ) ? 'block' : 'classic',
-			'currency'      => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
-			'baseCountry'   => WC()->countries->get_base_country(),
-			'showHelpLink'  => (bool) $settings['show_help_link'],
-			'docsUrl'       => self::DOCS_URL,
-			'forumUrl'      => self::FORUM_URL,
-			'developerUrl'  => self::DEVELOPER_URL,
-			'items'         => self::initial_items( $settings ),
-			'session'       => null === $session ? null : array(
+			'countries'      => self::countries(),
+			'states'         => self::states(),
+			'checkoutType'   => has_block( 'woocommerce/checkout', wc_get_page_id( 'checkout' ) ) ? 'block' : 'classic',
+			'currency'       => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' ),
+			'baseCountry'    => WC()->countries->get_base_country(),
+			'showHelpLink'   => (bool) $settings['show_help_link'],
+			'docsUrl'        => self::DOCS_URL,
+			'forumUrl'       => self::FORUM_URL,
+			'developerUrl'   => self::DEVELOPER_URL,
+			'otherPluginUrl' => self::OTHER_PLUGIN_URL,
+			'version'        => CTLAB_VERSION,
+			'items'          => self::initial_items( $settings ),
+			'session'        => null === $session ? null : array(
 				'expires' => (int) $session['expires'],
 				'result'  => (string) $session['result'],
 			),
-			'firstRun'      => ! CTLab_Settings::is_dismissed( 'first_run' ),
-			'lastCheck'     => self::last_check(),
+			'firstRun'       => ! CTLab_Settings::is_dismissed( 'first_run' ),
+			'lastCheck'      => self::last_check(),
 			// Facts for "Copy report". No names, emails, addresses or paths.
-			'env'           => array(
+			'env'            => array(
 				'plugin'  => CTLAB_VERSION,
 				'wp'      => get_bloginfo( 'version' ),
 				'wc'      => WC()->version,
@@ -217,9 +220,9 @@ class CTLab_Admin {
 				'theme'   => wp_get_theme()->get( 'Name' ),
 				'storage' => class_exists( '\Automattic\WooCommerce\Utilities\OrderUtil' ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ? 'HPOS' : 'legacy',
 			),
-			'now'           => time(),
-			'notice'        => $notice,
-			'newProductUrl' => admin_url( 'post-new.php?post_type=product' ),
+			'now'            => time(),
+			'notice'         => $notice,
+			'newProductUrl'  => admin_url( 'post-new.php?post_type=product' ),
 		);
 	}
 

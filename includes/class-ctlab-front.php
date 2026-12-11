@@ -87,7 +87,7 @@ class CTLab_Front {
 			array(
 				'parent' => 'ctlab-test-mode',
 				'id'     => 'ctlab-open',
-				'title'  => esc_html__( 'Open Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ),
+				'title'  => esc_html__( 'Open Test Checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
 				'href'   => CTLab_Start::lab_url(),
 			)
 		);
@@ -296,7 +296,7 @@ class CTLab_Front {
 			array( $order->get_edit_order_url(), __( 'View order', 'qasim-checkout-test-lab-for-woocommerce' ) ),
 			array( CTLab_Start::lab_url( '', 'run' ), __( 'Run again', 'qasim-checkout-test-lab-for-woocommerce' ) ),
 			array( CTLab_Start::delete_order_url( $order->get_id() ), __( 'Delete this test order', 'qasim-checkout-test-lab-for-woocommerce' ) ),
-			array( CTLab_Start::lab_url(), __( 'Go back to Test Lab', 'qasim-checkout-test-lab-for-woocommerce' ) ),
+			array( CTLab_Start::lab_url(), __( 'Go back to Test Checkout', 'qasim-checkout-test-lab-for-woocommerce' ) ),
 		);
 
 		$html  = '<div class="ctlab-card" role="status">';

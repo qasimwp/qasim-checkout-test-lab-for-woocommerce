@@ -211,6 +211,36 @@ class CTLab_Store_Check {
 				$fix
 			);
 		}
+		if ( 1 === preg_match( '/\[et_pb_wc_checkout_payment_info(?:\s|\]|\/)/', $content ) ) {
+			return self::result(
+				'checkout_page',
+				'pass',
+				__( 'Checkout page: Divi checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the Divi checkout payment module.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				'',
+				$fix
+			);
+		}
+		if ( self::elementor_has_checkout_widget( (int) $page->ID ) ) {
+			return self::result(
+				'checkout_page',
+				'pass',
+				__( 'Checkout page: Elementor checkout', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Your checkout page is live and uses the Elementor checkout widget.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				'',
+				$fix
+			);
+		}
+		if ( self::checkout_page_may_be_builder_or_template( $page, $content ) ) {
+			return self::result(
+				'checkout_page',
+				'warn',
+				__( 'Checkout form could not be confirmed', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'We could not confirm the checkout form because this page may be built by a page builder, template or checkout plugin.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				__( 'Place a test order to check that payment works.', 'qasim-checkout-test-lab-for-woocommerce' ),
+				$fix
+			);
+		}
 		return self::result(
 			'checkout_page',
 			'fail',
@@ -788,6 +818,150 @@ class CTLab_Store_Check {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Whether an Elementor-built page contains the WooCommerce checkout widget.
+	 *
+	 * @param int $page_id Page ID.
+	 * @return bool
+	 */
+	private static function elementor_has_checkout_widget( $page_id ) {
+		if ( 'builder' !== get_post_meta( $page_id, '_elementor_edit_mode', true ) ) {
+			return false;
+		}
+		$raw = get_post_meta( $page_id, '_elementor_data', true );
+		if ( is_string( $raw ) ) {
+			if ( '' === $raw || false === strpos( $raw, 'woocommerce-checkout-page' ) ) {
+				return false;
+			}
+			$elements = json_decode( $raw, true );
+		} elseif ( is_array( $raw ) ) {
+			$elements = $raw;
+		} else {
+			return false;
+		}
+		if ( ! is_array( $elements ) ) {
+			return false;
+		}
+		return self::elementor_elements_have_widget( $elements, 'woocommerce-checkout-page' );
+	}
+
+	/**
+	 * Recursively search decoded Elementor elements for a widget type.
+	 *
+	 * @param array  $elements    Decoded Elementor elements array.
+	 * @param string $widget_type Widget type to match.
+	 * @param int    $depth       Current nesting depth.
+	 * @return bool
+	 */
+	private static function elementor_elements_have_widget( array $elements, $widget_type, $depth = 0 ) {
+		if ( $depth > 30 ) {
+			return false;
+		}
+		foreach ( $elements as $element ) {
+			if ( ! is_array( $element ) ) {
+				continue;
+			}
+			if ( isset( $element['widgetType'] ) && $widget_type === $element['widgetType'] ) {
+				return true;
+			}
+			if ( ! empty( $element['elements'] ) && is_array( $element['elements'] ) && self::elementor_elements_have_widget( $element['elements'], $widget_type, $depth + 1 ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether the checkout page may be supplied by a page builder, template or checkout plugin.
+	 *
+	 * @param WP_Post $page    Checkout page object.
+	 * @param string  $content Raw post content.
+	 * @return bool
+	 */
+	private static function checkout_page_may_be_builder_or_template( WP_Post $page, $content ) {
+		$page_id = (int) $page->ID;
+
+		// Divi 4 shortcodes (including billing or other checkout modules without payment), Divi 5 blocks, or Divi builder meta.
+		if (
+			'on' === get_post_meta( $page_id, '_et_pb_use_builder', true ) ||
+			false !== strpos( $content, '[et_pb_' ) ||
+			false !== strpos( $content, '<!-- wp:divi/' )
+		) {
+			return true;
+		}
+
+		// Elementor, Beaver Builder, Bricks, Oxygen or Breakdance on this page.
+		if (
+			'builder' === get_post_meta( $page_id, '_elementor_edit_mode', true ) ||
+			! empty( get_post_meta( $page_id, '_fl_builder_enabled', true ) ) ||
+			'bricks' === get_post_meta( $page_id, '_bricks_editor_mode', true ) ||
+			! empty( get_post_meta( $page_id, '_bricks_page_content_2', true ) ) ||
+			! empty( get_post_meta( $page_id, 'ct_builder_shortcodes', true ) ) ||
+			! empty( get_post_meta( $page_id, 'ct_builder_json', true ) ) ||
+			! empty( get_post_meta( $page_id, '_ct_builder_shortcodes', true ) ) ||
+			! empty( get_post_meta( $page_id, '_breakdance_data', true ) ) ||
+			! empty( get_post_meta( $page_id, 'breakdance_data', true ) )
+		) {
+			return true;
+		}
+
+		// Custom page template assigned to the checkout page.
+		if ( '' !== (string) get_page_template_slug( $page ) ) {
+			return true;
+		}
+
+		// Divi Theme Builder template may supply the checkout layout.
+		if ( post_type_exists( 'et_template' ) ) {
+			$templates = get_posts(
+				array(
+					'post_type'      => 'et_template',
+					'post_status'    => 'publish',
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			);
+			if ( ! empty( $templates ) ) {
+				return true;
+			}
+		}
+
+		return self::has_checkout_plugin();
+	}
+
+	/**
+	 * Whether a known checkout-override plugin is active (constants and classes only).
+	 *
+	 * @return bool
+	 */
+	private static function has_checkout_plugin() {
+		$constants = array(
+			'CFW_VERSION',
+			'FLUIDCHECKOUT_VERSION',
+			'CARTFLOWS_VER',
+			'WFACP_VERSION',
+			'WFFN_VERSION',
+		);
+		foreach ( $constants as $constant ) {
+			if ( defined( $constant ) ) {
+				return true;
+			}
+		}
+		$classes = array(
+			'Objectiv\Plugins\Checkout\Main',
+			'FluidCheckout',
+			'Cartflows_Loader',
+			'WFACP_Core',
+			'WFFN_Core',
+		);
+		foreach ( $classes as $class ) {
+			if ( class_exists( $class, false ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
