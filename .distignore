@@ -10,4 +10,5 @@ composer.json
 composer.lock
 phpcs.xml.dist
 CHECKOUT-TEST-LAB-BUILD-SPEC.md
+README.md
 *.zip
